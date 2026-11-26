@@ -18,8 +18,8 @@ on a runtime primitive in the fork,
 | SilentTyping | upstream | `silent-typing` |
 | TextReplace | upstream | `text-replace`, rules as `/pattern/g=>replace` |
 | ReadAllNotificationsButton | done (v1) | `read-all`. Button lives on its settings page; needs: server rail element for Vencord's placement under the Home button. Untested end to end (acks real channels). |
-| ShowMeYourName | done (v1) | `show-me-your-name`. Rewrites names in incoming payloads, so Phoenix may cache them; needs: text in message header decorations for a clean version. |
-| ForceOwnerCrown | needs: guild id in member decoration ctx | owner_id is in the `guilds` cache table |
+| ShowMeYourName | ported (v2) | `show-me-your-name`. The username as muted header decoration text from the `users` cache; no payload rewriting. Needs the fork's header-decoration-text. The header has no guild, so a nickname is not compared. |
+| ForceOwnerCrown | ported | `force-owner-crown`. A crown member decoration for `guilds.v.properties.owner_id`, using the fork's `guildId` in the member decoration ctx. |
 | AlwaysTrust | needs: native patch of the link/file warning decision | |
 | DisableCallIdle | needs: native patch of the voice idle timeout | |
 | GameActivityToggle | needs: desktop header/panel button | Phoenix may already have the toggle in Activity Privacy |
@@ -49,7 +49,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | media-viewer-hook | 4: BiggerStreamPreview, ImageZoom, PictureInPicture, ViewIcons |
 | open-external | 4: OpenInApp, ReplaceGoogleSearch, ReverseImageSearch, VoiceDownload |
 | profile-section | 3 (+1): MutualGroupDMs, ReviewDB, ShowConnections; optional UserVoiceShow |
-| header-decoration-text | 3: ShowMeYourName, ShowTimeoutDuration, UserMessagesPronouns |
+| header-decoration-text | in the fork (`spans` on header decorations): ShowMeYourName ported; ShowTimeoutDuration, UserMessagesPronouns open |
 | slash-commands (desktop) | 3 (+1): CustomCommands, petpet, SpotifyShareCommands; FriendInvites' Vencord form |
 | server-rail-button | 2: ReadAllNotificationsButton, ServerListIndicators |
 | emoji-autocomplete-hook | 2: FavoriteEmojiFirst, NoServerEmojis |
@@ -58,10 +58,10 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | navigate | 2: JumpToTop, KeepCurrentChannel |
 | voice-api | 1 (+1): CallTimer; optional UserVoiceShow |
 | chat-header-button, user-panel-button | 1 each: JumpToTop, GameActivityToggle |
-| member-decoration-guild | 1: ForceOwnerCrown |
+| member-decoration-guild | in the fork (`guildId` in the member decoration ctx): ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: plugin 13, ported 9, upstream 12, done 2, needs 100, big 6, n/a 25.
+Totals: plugin 15, ported 11, upstream 12, done 1, needs 97, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -117,7 +117,7 @@ Totals: plugin 13, ported 9, upstream 12, done 2, needs 100, big 6, n/a 25.
 | FixCodeblockGap | n/a | Fixes a regex in Discord web's markdown parser that keeps a blank line after code blocks. Phoenix has its own parser; check whether the gap exists before doing anything. |
 | FixImagesQuality | needs: native-patch:image-src | Rewrites attachment image src to full resolution / original. Phoenix builds media-proxy URLs itself; rewriting `proxy_url` in gateway payloads is worth one try but probably not honored. |
 | FixSpotifyEmbeds | n/a | Electron main-process injection into Spotify embed iframes to set volume. No iframes in Phoenix. |
-| ForceOwnerCrown | needs: member-decoration-guild | Crown for the guild owner in big servers. `owner_id` is in the `guilds` cache table, but the member decoration ctx has no guild id. |
+| ForceOwnerCrown | ported | `force-owner-crown`. Crown for the guild owner in big servers, from `owner_id` in the `guilds` cache table and the member decoration's `guildId`. |
 | FriendInvites | ported | `friend-invites`. Settings-page buttons: create (copies the link), view (`openPage` with copy buttons) and revoke all (confirmed with `choose`). Vencord's slash commands are a no-op on desktop. |
 | FullSearchContext | needs: ui-patch:search-context-menu | Gives search-result messages the full message context menu. |
 | GameActivityToggle | needs: user-panel-button | Button by mic/deafen toggling `show_current_game` (settings proto). A settings-page switch works today but misses the point; Phoenix may already have this in Activity Privacy. |
@@ -194,8 +194,8 @@ Totals: plugin 13, ported 9, upstream 12, done 2, needs 100, big 6, n/a 25.
 | ShowConnections | needs: profile-section | Connected-account icons in user popouts; data is `connected_accounts` from `GET /users/:id/profile`, only the placement is missing |
 | ShowHiddenChannels | big | ~25 patches: fake-permission channel list, locked-channel screen, voice/stage views, unread store. Interim idea from PORTS.md (a page listing hidden channels) still stands |
 | ShowHiddenThings | needs: native-patch:permission-checks | Three permission checks forced true (timeout icon in chat, invites-paused tooltip, mod view menu item) |
-| ShowMeYourName | done (v1) | Primitive for a clean version: header-decoration-text |
-| ShowTimeoutDuration | needs: header-decoration-text | Countdown next to the timeout icon; `communication_disabled_until` comes from member payloads/cache |
+| ShowMeYourName | ported (v2) | Header decoration text, no payload rewriting |
+| ShowTimeoutDuration | plugin (header-decoration-text in the fork) | Countdown next to the timeout icon; `communication_disabled_until` comes from member payloads/cache |
 | SilentMessageToggle | needs: composer-button | Toggle state; the send side works today by setting flag 4096 (`@silent`) in `onRequest` on POST messages |
 | SilentTyping | upstream | `silent-typing`. No primitive needed (drops POST `/typing` via `onRequest`) |
 | SortFriendRequests | needs: ui-patch:friends-list | Sort pending requests by `since` and show the date; `since` is in the relationships payload |
@@ -214,7 +214,7 @@ Totals: plugin 13, ported 9, upstream 12, done 2, needs 100, big 6, n/a 25.
 | Unindent | ported | `unindent`. `messages.onSend` and the edit PATCH for what you send; gateway `before` on MESSAGE_CREATE/UPDATE and an `onResponse` on message history for what you read (one switch). |
 | UnlockedAvatarZoom | needs: native-patch:avatar-crop-zoom | Raise the avatar crop slider max |
 | UnsuppressEmbeds | ported | `unsuppress-embeds`. "Unsuppress embeds" and "Suppress embeds" message actions PATCH the message `flags`. No embed-permission pre-check: Discord answers 403 and a toast shows it. |
-| UserMessagesPronouns | needs: header-decoration-text | Pronouns next to author name; pronouns from `/users/:id/profile` |
+| UserMessagesPronouns | plugin (header-decoration-text in the fork) | Pronouns next to author name; pronouns from `/users/:id/profile` |
 | UserVoiceShow | plugin | Voice icon via `addMessageHeaderDecoration` (icons) and `addMemberDecoration`, voice states tracked from `VOICE_STATE_UPDATE`/guild payloads. Profile placement needs profile-section, click-to-join needs voice-api |
 | USRBG | needs: native-patch:banner-url | Third-party banner URLs into profiles and voice tiles; Phoenix builds banner URLs from hashes, so payload rewrite cannot point elsewhere |
 | ValidReply | needs: native-patch:reply-fetch | Fetch "could not be loaded" replies on hover. Check first whether Phoenix already fetches them |
