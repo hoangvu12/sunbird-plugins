@@ -61,7 +61,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | in the fork (`guildId` in the member decoration ctx): ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: plugin 15, ported 11, upstream 12, done 1, needs 97, big 6, n/a 25.
+Totals: plugin 15, ported 12, upstream 12, done 1, needs 96, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -96,7 +96,7 @@ Totals: plugin 15, ported 11, upstream 12, done 1, needs 97, big 6, n/a 25.
 | consoleShortcuts | n/a | DevTools console aliases for webpack stores. The debug shell's `-Eval` covers the need. |
 | copyEmojiMarkdown | plugin | Approximation: a message action, visible when the content has custom emoji, that copies `<:name:id>` (via `choose` when there are several). Vencord uses the emoji context menu (context-menu-item). |
 | copyFileContents | ported | `copy-file-contents`. A message action on messages with text attachments downloads the file with `phoenix.fetch` (re-signing an expired link via `/attachments/refresh-urls`) and copies it; `choose` picks among several. Files over 1 MB are refused. |
-| copyUserURLs | needs: context-menu-item | "Copy User URL" in the user context menu. A message action for the author's URL is a partial interim. |
+| copyUserURLs | ported | `copy-user-urls`. "Copy User URL" in the user context menu through the fork's `addContextMenuItem`, copying `<https://discord.com/users/:id>` like Vencord (the brackets are a setting). |
 | crashHandler | n/a | React error-boundary recovery in the web client. |
 | customCommands | needs: slash-commands | User-defined tags as slash commands with `{{arg}}` templating and ephemeral replies. `commands.register` is a no-op on desktop. |
 | customIdle | needs: native-patch:idle-timeout | Changes or disables the auto-idle timeout, optionally staying idle until confirmed. |
