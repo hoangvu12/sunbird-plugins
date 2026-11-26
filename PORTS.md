@@ -61,7 +61,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | in the fork (`guildId` in the member decoration ctx): ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: plugin 15, ported 15, upstream 12, done 1, needs 93, big 6, n/a 25.
+Totals: plugin 15, ported 16, upstream 12, done 1, needs 92, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -196,7 +196,7 @@ Totals: plugin 15, ported 15, upstream 12, done 1, needs 93, big 6, n/a 25.
 | ShowHiddenThings | needs: native-patch:permission-checks | Three permission checks forced true (timeout icon in chat, invites-paused tooltip, mod view menu item) |
 | ShowMeYourName | ported (v2) | Header decoration text, no payload rewriting |
 | ShowTimeoutDuration | plugin (header-decoration-text in the fork) | Countdown next to the timeout icon; `communication_disabled_until` comes from member payloads/cache |
-| SilentMessageToggle | needs: composer-button | Toggle state; the send side works today by setting flag 4096 (`@silent`) in `onRequest` on POST messages |
+| SilentMessageToggle | ported | `silent-message-toggle`. A composer button toggles SUPPRESS_NOTIFICATIONS (1<<12) on the next message POST through `discord.onRequest`, instead of Vencord's `@silent ` prefix. Keeps "auto-disable after send" and "persist across channels"; without the latter the toggle belongs to the channel it was turned on in. Label-only on desktop (tint marks on). A multipart POST (files in the same request) goes out unflagged. |
 | SilentTyping | upstream | `silent-typing`. No primitive needed (drops POST `/typing` via `onRequest`) |
 | SortFriendRequests | needs: ui-patch:friends-list | Sort pending requests by `since` and show the date; `since` is in the relationships payload |
 | SpotifyControls | big | Full Spotify player widget above the account panel, plus Spotify Web API controls |
