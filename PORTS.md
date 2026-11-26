@@ -61,7 +61,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | 1: ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: plugin 19, ported 3, upstream 12, done 2, needs 100, big 6, n/a 25.
+Totals: plugin 18, ported 4, upstream 12, done 2, needs 100, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -72,7 +72,7 @@ Totals: plugin 19, ported 3, upstream 12, done 2, needs 100, big 6, n/a 25.
 | alwaysAnimate | needs: native-patch:can-animate | Forces `canAnimate`/`animate` true for avatars, emoji, banners, role gradients and status emoji. Check first whether Phoenix has an "animate always" setting. |
 | alwaysExpandRoles | needs: ui-patch:profile-roles-expand | Defaults the profile popout's role list to expanded. |
 | alwaysTrust | needs: native-patch:link-trust | Skips the untrusted-domain and dangerous-download warnings, which are local decisions (MaskedLinkStore, file extension list). |
-| anonymiseFileNames | plugin | `discord.onRequest` on `POST /channels/:id/attachments` and the message POST, rewriting each attachment's `filename` (random, timestamp or fixed). The per-file toggle in the upload preview would need a ui-patch, so it becomes an always-on setting. |
+| anonymiseFileNames | ported | `anonymise-file-names`. `discord.onRequest` renames every attachment in the message POST (random, consistent or timestamp, keeping `SPOILER_`). The per-file toggle is an on/off switch. A multipart message POST is left alone, and the staging upload keeps the original name. |
 | arRPC.web | n/a | Bridges an arRPC server to Discord Web's LOCAL_ACTIVITY_UPDATE. Web only. |
 | autoDndWhilePlaying.discordDesktop | needs: running-games-event | Switches status to DND while a game runs. Setting status works today (`PATCH` settings-proto), but plugins get no running-games signal. |
 | betterFolders | big | Puts open folders in a second guild sidebar, plus folder auto-open/close behaviour. A new screen region in the server rail. |
