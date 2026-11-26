@@ -61,7 +61,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | 1: ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: plugin 21, ported 1, upstream 12, done 2, needs 100, big 6, n/a 25.
+Totals: plugin 20, ported 2, upstream 12, done 2, needs 100, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -178,7 +178,7 @@ Totals: plugin 21, ported 1, upstream 12, done 2, needs 100, big 6, n/a 25.
 | QuickReply | needs: keybind-hook, native-patch:start-reply-edit | Ctrl+Up/Down to reply and Ctrl+Shift+Up/Down to edit the neighboring messages. Needs global keybinds and a way to start a reply or edit on a message. |
 | ReactErrorDecoder | n/a | Decodes minified React errors. There is no React in Phoenix. |
 | ReadAllNotificationsButton | done (v1) | `read-all`, a button on its settings page. Vencord's placement under Home needs server-rail-button. |
-| RelationshipNotifier | plugin | Gateway `after` on RELATIONSHIP_REMOVE / GUILD_DELETE (skip `unavailable`) / CHANNEL_DELETE (type 3) → `ui.notify`. `discord.onRequest` on your own DELETEs (`/users/@me/relationships/:id`, `/users/@me/guilds/:id`, `/channels/:id`) skips self-removals. Names come from `stores.sql`, and startup can diff the cached guilds/groups against a snapshot in storage to catch offline removals. |
+| RelationshipNotifier | ported | `relationship-notifier`. Gateway `after` on RELATIONSHIP_REMOVE, GUILD_DELETE (skipping `unavailable`) and CHANNEL_DELETE (type 3) → `ui.notify`; your own DELETE/PUT requests mark self-removals. Offline removals diff READY against a per-account snapshot in `storage`. Lost: the top-of-screen notice option, avatars and click-to-open-profile (desktop `notify` takes title and body only). |
 | ReplaceGoogleSearch | needs: context-menu-item, open-external | Swaps "Search with Google" in the text-selection menu for other engines. Check whether Phoenix's selection menu has the item at all. |
 | ReplyTimestamp | needs: ui-patch:reply-preview | Timestamp on the replied-message preview above a reply. Content accessories land under the content, not in the reply bar, and header text is not drawn on desktop. |
 | RevealAllSpoilers | needs: ui-patch:spoiler-reveal | Ctrl-click reveals every spoiler in a message, Ctrl+Shift-click every spoiler in the chat. Needs a spoiler click hook with modifiers. |
