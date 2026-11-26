@@ -61,7 +61,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | 1: ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: plugin 18, ported 4, upstream 12, done 2, needs 100, big 6, n/a 25.
+Totals: plugin 17, ported 5, upstream 12, done 2, needs 100, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -213,7 +213,7 @@ Totals: plugin 18, ported 4, upstream 12, done 2, needs 100, big 6, n/a 25.
 | TypingTweaks | needs: ui-patch:typing-indicator | Avatars and role colours inside Phoenix's own typing bar |
 | Unindent | plugin | Strip common indent in code blocks: `onRequest` on POST/PATCH messages, gateway before-hook on MESSAGE_CREATE/UPDATE for display (mind the edit-box caveat in AGENTS.md) |
 | UnlockedAvatarZoom | needs: native-patch:avatar-crop-zoom | Raise the avatar crop slider max |
-| UnsuppressEmbeds | plugin | `addMessageAction` (visible when flags&4 or embeds) -> `discord.patch` message flags |
+| UnsuppressEmbeds | ported | `unsuppress-embeds`. "Unsuppress embeds" and "Suppress embeds" message actions PATCH the message `flags`. No embed-permission pre-check: Discord answers 403 and a toast shows it. |
 | UserMessagesPronouns | needs: header-decoration-text | Pronouns next to author name; pronouns from `/users/:id/profile` |
 | UserVoiceShow | plugin | Voice icon via `addMessageHeaderDecoration` (icons) and `addMemberDecoration`, voice states tracked from `VOICE_STATE_UPDATE`/guild payloads. Profile placement needs profile-section, click-to-join needs voice-api |
 | USRBG | needs: native-patch:banner-url | Third-party banner URLs into profiles and voice tiles; Phoenix builds banner URLs from hashes, so payload rewrite cannot point elsewhere |
