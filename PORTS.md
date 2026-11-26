@@ -3,8 +3,9 @@
 Phase 1 is every Vencord plugin the owner runs. Phase 2 is the rest of Vencord: all 167 plugins are
 triaged below from their source. "plugin" verdicts are judged from source, not yet tried on a device.
 
-Status: `done` works on Desktop Phoenix, `upstream` use Sunbird's own catalog plugin, `plugin` portable
-with today's `phoenix` API, `needs: <primitive>` waits on a runtime primitive in the fork,
+Status: `done` ran on Desktop Phoenix, `ported` is bundled but judged from source only, `upstream` use
+Sunbird's own catalog plugin, `plugin` portable with today's `phoenix` API, `needs: <primitive>` waits
+on a runtime primitive in the fork,
 `big` needs new screens, `n/a` has nothing to fix on Phoenix (web/Electron only, or Vencord plumbing).
 
 ## Phase 1: plugins in use
@@ -22,7 +23,7 @@ with today's `phoenix` API, `needs: <primitive>` waits on a runtime primitive in
 | AlwaysTrust | needs: native patch of the link/file warning decision | |
 | DisableCallIdle | needs: native patch of the voice idle timeout | |
 | GameActivityToggle | needs: desktop header/panel button | Phoenix may already have the toggle in Activity Privacy |
-| OnePingPerDM | plugin? | Try setting SUPPRESS_NOTIFICATIONS (1<<12) on later DM messages before ack; untested whether Phoenix honors it on incoming messages |
+| OnePingPerDM | ported | `one-ping-per-dm`. Gateway `before` on DM/GDM `messageCreate` sets SUPPRESS_NOTIFICATIONS (1<<12) while the DM is already unread, from `read_states` at load and in memory after, cleared by acks and your own messages. Whether Phoenix honors the flag on incoming messages is unverified, and the flag stays in its cache. |
 | FavoriteEmojiFirst | needs: emoji-autocomplete-hook | Same hook as NoServerEmojis |
 | DontRoundMyTimestamps | needs: timestamp formatter patch | |
 | FullSearchContext | needs: context menu on search results | `context_menu.rs` exists |
@@ -60,7 +61,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | 1: ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: plugin 22, upstream 12, done 2, needs 100, big 6, n/a 25.
+Totals: plugin 21, ported 1, upstream 12, done 2, needs 100, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -161,7 +162,7 @@ Totals: plugin 22, upstream 12, done 2, needs 100, big 6, n/a 25.
 | NoTypingAnimation | n/a | Freezes the CSS/React typing-dots cycle to save CPU. Phoenix's native renderer has its own animation. Recheck its cost before porting. |
 | NoUnblockToJump | needs: native-patch:blocked-jump-gate | Skips the "unblock to jump" dialog when you jump to a blocked user's message. |
 | oneko | n/a | Evals a DOM script that draws a cat chasing the cursor. Would need an overlay-sprite primitive, which is not worth it for a toy. |
-| OnePingPerDM | plugin (untested) | Gateway `before` on `messageCreate` for DMs/GDMs: if the channel already has unread messages (`read_states` via `stores.sql`), set `flags \ | = 4096` (SUPPRESS_NOTIFICATIONS), with the mention/@everyone exceptions. Unknown whether Phoenix honors the flag on incoming messages, and the flag may get cached. |
+| OnePingPerDM | ported | `one-ping-per-dm`. Gateway `before` on DM/GDM `messageCreate` sets SUPPRESS_NOTIFICATIONS (1<<12) while the DM is already unread, from `read_states` at load and in memory after, cleared by acks and your own messages. Whether Phoenix honors the flag on incoming messages is unverified, and the flag stays in its cache. |
 | OpenInApp | needs: link-open-hook, open-external | Rewrites Spotify/Steam/Epic/Tidal/Apple Music links (and connected-account clicks) to app protocols. Needs a link-click intercept plus an `openExternal` that the plugin API lacks. |
 | OverrideForumDefaults | plugin? | Overrides the client fallback forum layout/sort. Try a gateway rewrite of `default_forum_layout`/`default_sort_order` on channel payloads when they are unset. Check that Phoenix has gallery layout, and that the channels don't arrive only in READY. Fallback is native-patch:forum-defaults. |
 | PauseInvitesForever | plugin | Adds "pause indefinitely" (`PATCH /guilds/:id` features += `INVITES_DISABLED`). Port it as a settings-page button that uses `choose` to pick among the cached guilds you can manage. Account-mutating, so don't test it on real guilds. The inline link in Discord's invite sheet would need ui-patch:invite-pause-sheet. |

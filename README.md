@@ -27,6 +27,8 @@ Install a bundle from Discord: Settings → Sunbird → Plugins → `+ File…` 
 - The API is `types/phoenix.d.ts`. Desktop Phoenix implements a subset: check
   `crates/runtime-desktop/src/js/ui.rs` in the fork, where unsupported calls are no-op shims.
 - Never send account-changing requests to test a port.
+- Keep a hook's rewrite a pure function and hand it to `expose` from `lib/expose.ts`, so it can be
+  tried from the debug shell on a sample payload: `-Eval "ports['unindent'].unindentMessage('...')"`.
 
 ## License
 
