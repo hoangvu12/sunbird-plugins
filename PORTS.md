@@ -61,7 +61,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | in the fork (`guildId` in the member decoration ctx): ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: plugin 15, ported 12, upstream 12, done 1, needs 96, big 6, n/a 25.
+Totals: plugin 15, ported 13, upstream 12, done 1, needs 95, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -187,7 +187,7 @@ Totals: plugin 15, ported 12, upstream 12, done 1, needs 96, big 6, n/a 25.
 | RoleColorEverywhere | needs: ui-patch:role-colors | Top-role color on mentions (and in the composer), member-list role headers, voice users, reactors, poll voters, and optionally message text. Many separate Phoenix views. Close to `big`. |
 | SecretRingToneEnabler | needs: native-patch:ringtone-choice | Forces the 1/1000 secret ringtone (or Snow Halation only). Phoenix picks sounds natively. |
 | SendTimestamps | ported | `send-timestamps`. The `` `HH:MM` `` → `<t:…:t>` rewrite through `messages.onSend`. The date-picker composer button needs composer-button. |
-| ServerInfo | needs: context-menu-item | "Server Info" in the guild menu opens a modal (owner, created, members, roles, friends/blocked in server). The content works with `openPage` + `stores.sql` + `discord.get`. Only the entry point is missing. |
+| ServerInfo | ported | `server-info`. "Server Info" in the guild context menu opens an `openPage`: owner, created and joined dates, members (live `GET /guilds/:id?with_counts=true`, else the cache), vanity, locale, verification, boosts, channels by type, roles, emojis, stickers, features, and copy buttons for the icon, banner and id. Friends, blocked and ignored users are only those cached as members; Vencord asks the gateway for the rest. No avatars or tabs. |
 | ServerListIndicators | needs: server-rail-button | Online-friend / server count above the server list. Counts come from presence gateway hooks and `stores.sql`. |
 | ShikiCodeblocks (desktop) | needs: ui-patch:codeblock-render | Replaces code block rendering with VS Code-style Shiki highlighting. Shiki's WASM and DOM rendering won't port. Check whether Phoenix already highlights code blocks. |
 | ShowAllMessageButtons | needs: native-patch:message-toolbar-expanded | Always shows the shift-expanded message hover toolbar. |
