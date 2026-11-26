@@ -61,7 +61,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | 1: ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: plugin 15, ported 7, upstream 12, done 2, needs 100, big 6, n/a 25.
+Totals: plugin 14, ported 8, upstream 12, done 2, needs 100, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -211,7 +211,7 @@ Totals: plugin 15, ported 7, upstream 12, done 2, needs 100, big 6, n/a 25.
 | Translate | upstream | `translate` (message action) |
 | TypingIndicator | needs: ui-patch:channel-list | Typing dots/avatars on channel list rows; data from `TYPING_START` gateway hook is easy |
 | TypingTweaks | needs: ui-patch:typing-indicator | Avatars and role colours inside Phoenix's own typing bar |
-| Unindent | plugin | Strip common indent in code blocks: `onRequest` on POST/PATCH messages, gateway before-hook on MESSAGE_CREATE/UPDATE for display (mind the edit-box caveat in AGENTS.md) |
+| Unindent | ported | `unindent`. `messages.onSend` and the edit PATCH for what you send; gateway `before` on MESSAGE_CREATE/UPDATE and an `onResponse` on message history for what you read (one switch). |
 | UnlockedAvatarZoom | needs: native-patch:avatar-crop-zoom | Raise the avatar crop slider max |
 | UnsuppressEmbeds | ported | `unsuppress-embeds`. "Unsuppress embeds" and "Suppress embeds" message actions PATCH the message `flags`. No embed-permission pre-check: Discord answers 403 and a toast shows it. |
 | UserMessagesPronouns | needs: header-decoration-text | Pronouns next to author name; pronouns from `/users/:id/profile` |
