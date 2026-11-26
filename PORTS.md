@@ -61,7 +61,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | 1: ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: plugin 20, ported 2, upstream 12, done 2, needs 100, big 6, n/a 25.
+Totals: plugin 19, ported 3, upstream 12, done 2, needs 100, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -146,7 +146,7 @@ Totals: plugin 20, ported 2, upstream 12, done 2, needs 100, big 6, n/a 25.
 | MutedServersActivityBadge | needs: native-patch:guild-activity-badge | Shows the voice/activity badge on muted servers. |
 | MutualGroupDMs | needs: profile-section | Mutual group DMs in profiles. Data is in the `channels` cache (type 3 recipients) via `stores.sql`. |
 | NewGuildSettings | plugin | On joining a guild (gateway `after` on guildCreate for an unseen id, or `onResponse` on `POST /invites/:code`), `discord.patch` `/users/@me/guilds/:id/settings` with the configured mute/suppress options. Vencord's guild context-menu entry would need context-menu-item. |
-| NoBlockedMessages | plugin | Gateway `before` on messageCreate returns `false` for blocked/ignored authors (relationships via `stores.sql` or `/users/@me/relationships`); `onResponse` filters `/channels/:id/messages` history. |
+| NoBlockedMessages | ported | `no-blocked-messages`. Gateway `before` drops MESSAGE_CREATE/UPDATE from blocked users (blocks from the `relationships` cache, ignores from `GET /users/@me/relationships` and READY). History filtering through `onResponse` is opt-in, since a short page may stop Phoenix loading older messages. Phoenix still shows its own collapsed bar for blocked messages already in history. |
 | NoDevtoolsWarning | n/a | Electron DevTools "HOLD UP" banner. |
 | NoF1 | needs: native-patch:keybinds | Removes the F1 help keybind. Check whether Desktop Phoenix binds F1 at all; n/a if not. |
 | NoMaskedUrlPaste | needs: native-patch:composer-paste | Pasting a link over selected text makes a masked link; this turns that off. Check Phoenix does it. |
