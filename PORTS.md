@@ -61,7 +61,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | in the fork (`guildId` in the member decoration ctx): ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: plugin 15, ported 14, upstream 12, done 1, needs 94, big 6, n/a 25.
+Totals: plugin 15, ported 15, upstream 12, done 1, needs 93, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -167,7 +167,7 @@ Totals: plugin 15, ported 14, upstream 12, done 1, needs 94, big 6, n/a 25.
 | OverrideForumDefaults | plugin? | Overrides the client fallback forum layout/sort. Try a gateway rewrite of `default_forum_layout`/`default_sort_order` on channel payloads when they are unset. Check that Phoenix has gallery layout, and that the channels don't arrive only in READY. Fallback is native-patch:forum-defaults. |
 | PauseInvitesForever | plugin | Adds "pause indefinitely" (`PATCH /guilds/:id` features += `INVITES_DISABLED`). Port it as a settings-page button that uses `choose` to pick among the cached guilds you can manage. Account-mutating, so don't test it on real guilds. The inline link in Discord's invite sheet would need ui-patch:invite-pause-sheet. |
 | PermissionFreeWill | needs: native-patch:permission-lockout-checks | Skips client-side lockout and onboarding-threshold checks in the channel permission editor. Check first whether Phoenix even has those checks. |
-| PermissionsViewer | needs: context-menu-item, user-popout-element | Permission breakdown for users, channels and roles from user/channel/guild menus and the roles popout. Permissions can be computed from `stores.sql` and shown with `openPage`. The entry points are missing. |
+| PermissionsViewer | ported | `permissions-viewer`. "View Permissions" in the user (in a server), channel and guild menus opens an `openPage`: a member's server permissions with the roles granting each, a channel's overwrites plus your own permissions there, and every role's permissions. Computed from the cached roles, members and `channel_overwrites` (a member not cached is fetched with GET). Not modelled: timeouts, implicit denials after a missing View Channel or Send Messages, thread inheritance. The profile role-list button needs user-popout-element. |
 | petpet | needs: slash-commands, image-codec, message-upload | `/petpet` renders a headpat GIF from an image, URL or avatar. Needs commands (a desktop no-op), image decode and GIF encode in QuickJS (Vencord uses canvas), and an attachment upload. |
 | PictureInPicture | needs: media-viewer-hook, pip-window | Adds a PiP button next to Download on video attachments. Phoenix has no browser `<video>`, so this needs a native floating player. |
 | PinDMs | needs: context-menu-item, ui-patch:dm-list-sections | Pinned, colored, collapsible DM categories at the top of the DM list. Close to `big`. |
