@@ -1,7 +1,7 @@
 # Port tracker
 
-Phase 1 is every Vencord plugin the owner runs. Phase 2 is the rest of Vencord (167 plugins), added
-here after triage.
+Phase 1 is every Vencord plugin the owner runs. Phase 2 is the rest of Vencord: all 167 plugins are
+triaged below from their source. "plugin" verdicts are judged from source, not yet tried on a device.
 
 Status: `done` works on Desktop Phoenix, `upstream` use Sunbird's own catalog plugin, `plugin` portable
 with today's `phoenix` API, `needs: <primitive>` waits on a runtime primitive in the fork,
@@ -23,7 +23,7 @@ with today's `phoenix` API, `needs: <primitive>` waits on a runtime primitive in
 | DisableCallIdle | needs: native patch of the voice idle timeout | |
 | GameActivityToggle | needs: desktop header/panel button | Phoenix may already have the toggle in Activity Privacy |
 | OnePingPerDM | plugin? | Try setting SUPPRESS_NOTIFICATIONS (1<<12) on later DM messages before ack; untested whether Phoenix honors it on incoming messages |
-| FavoriteEmojiFirst | needs: emoji autocomplete ordering hook | |
+| FavoriteEmojiFirst | needs: emoji-autocomplete-hook | Same hook as NoServerEmojis |
 | DontRoundMyTimestamps | needs: timestamp formatter patch | |
 | FullSearchContext | needs: context menu on search results | `context_menu.rs` exists |
 | VolumeBooster | needs: per-user volume cap patch | |
@@ -34,3 +34,202 @@ with today's `phoenix` API, `needs: <primitive>` waits on a runtime primitive in
 | NSFWGateBypass | n/a | Stale entry, not in the owner's Vencord build |
 | FixDiscordCss, FixImagesQuality, NoTypingAnimation, NoDevtoolsWarning, NoOnboardingDelay, ReactErrorDecoder, CrashHandler, F8Break, YoutubeAdblock | n/a | Web/Electron only, recheck NoTypingAnimation and YoutubeAdblock against Phoenix |
 | *API plugins (BadgeAPI, ChatInputButtonAPI, CommandsAPI, ContextMenuAPI, MemberListDecoratorsAPI, MessageAccessoriesAPI, MessageDecorationsAPI, MessageEventsAPI, MessagePopoverAPI, MessageUpdaterAPI, NoticesAPI, ServerListAPI, UserSettingsAPI, ConcatenatedComponentExtractor) | primitives | Rebuilt as `phoenix` API primitives in the fork, not as plugins |
+
+## Missing primitives, ranked
+
+How many of the 167 plugins each primitive unlocks or completes (optional uses in parentheses).
+Native and UI patches are almost all one plugin each: 28 distinct native-patch and 21 ui-patch targets.
+
+| Primitive | Plugins |
+|---|---|
+| context-menu-item | 10 (+3): BetterRoleContext, BiggerStreamPreview, CopyUserURLs, PermissionsViewer, PinDMs, ReplaceGoogleSearch, ServerInfo, ReviewDB, ViewIcons, ViewRaw (non-message); optional GreetStickerPicker, NewGuildSettings, CopyEmojiMarkdown |
+| composer-button | 5 (+1): AddAttachments, PreviewMessage, SendTimestamps (date picker), SilentMessageToggle, VoiceMessages; optional Translate |
+| composer-text-hook | 4: CharacterCounter, GifPaste, PreviewMessage, QuickMention |
+| media-viewer-hook | 4: BiggerStreamPreview, ImageZoom, PictureInPicture, ViewIcons |
+| open-external | 4: OpenInApp, ReplaceGoogleSearch, ReverseImageSearch, VoiceDownload |
+| profile-section | 3 (+1): MutualGroupDMs, ReviewDB, ShowConnections; optional UserVoiceShow |
+| header-decoration-text | 3: ShowMeYourName, ShowTimeoutDuration, UserMessagesPronouns |
+| slash-commands (desktop) | 3 (+1): CustomCommands, petpet, SpotifyShareCommands; FriendInvites' Vencord form |
+| server-rail-button | 2: ReadAllNotificationsButton, ServerListIndicators |
+| emoji-autocomplete-hook | 2: FavoriteEmojiFirst, NoServerEmojis |
+| user-popout-element | 2: PermissionsViewer, ReviewDB |
+| rich-presence-api | 2: CustomRPC, MusicRichPresence |
+| navigate | 2: JumpToTop, KeepCurrentChannel |
+| voice-api | 1 (+1): CallTimer; optional UserVoiceShow |
+| chat-header-button, user-panel-button | 1 each: JumpToTop, GameActivityToggle |
+| member-decoration-guild | 1: ForceOwnerCrown |
+| one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
+
+Totals: plugin 22, upstream 12, done 2, needs 100, big 6, n/a 25.
+
+## All Vencord plugins
+
+| Vencord plugin | Status | Notes |
+|---|---|---|
+| accountPanelServerProfile | needs: ui-patch:account-panel | Right-click (or left-click) the account panel to open your server profile popout instead of the global one. |
+| addAttachments | needs: composer-button, file-picker | Adds an attach button to the composer while editing a message. No file picker on desktop, and composer buttons are a no-op there. |
+| alwaysAnimate | needs: native-patch:can-animate | Forces `canAnimate`/`animate` true for avatars, emoji, banners, role gradients and status emoji. Check first whether Phoenix has an "animate always" setting. |
+| alwaysExpandRoles | needs: ui-patch:profile-roles-expand | Defaults the profile popout's role list to expanded. |
+| alwaysTrust | needs: native-patch:link-trust | Skips the untrusted-domain and dangerous-download warnings, which are local decisions (MaskedLinkStore, file extension list). |
+| anonymiseFileNames | plugin | `discord.onRequest` on `POST /channels/:id/attachments` and the message POST, rewriting each attachment's `filename` (random, timestamp or fixed). The per-file toggle in the upload preview would need a ui-patch, so it becomes an always-on setting. |
+| arRPC.web | n/a | Bridges an arRPC server to Discord Web's LOCAL_ACTIVITY_UPDATE. Web only. |
+| autoDndWhilePlaying.discordDesktop | needs: running-games-event | Switches status to DND while a game runs. Setting status works today (`PATCH` settings-proto), but plugins get no running-games signal. |
+| betterFolders | big | Puts open folders in a second guild sidebar, plus folder auto-open/close behaviour. A new screen region in the server rail. |
+| betterGifAltText | needs: ui-patch:image-alt-text | Sets GIF accessibility alt text from the GIF's tags or filename instead of "GIF". |
+| betterGifPicker | needs: ui-patch:gif-picker-tab | Opens the GIF picker on Favorites by default. |
+| betterRoleContext | needs: context-menu-item | Copy role color, edit role and view role icon from the role context menu in profiles and member list headers. |
+| betterRoleDot | needs: ui-patch:role-dot | With the "role dot" accessibility mode, shows both the dot and colored names, and copies the color on click. |
+| betterSearch | needs: native-patch:search-filters | Adds hidden search filters (author type, has:, etc.) to the search box parser and autocomplete. An interim could rewrite leftover tokens in `GET .../messages/search` via `onRequest`, if Phoenix passes them through as `content`. |
+| betterSessions | plugin | Partial: poll `GET /auth/sessions` and `notify` on new ones; an `openPage` listing sessions with exact timestamps and custom names in `storage`. Names inside Discord's own Devices page would need a ui-patch. |
+| betterSettings | n/a | Settings-menu crossfade, preload and cog context menu in the web UI. |
+| betterUploadButton | needs: ui-patch:upload-button-click | Single click uploads, right click opens the menu. Check first how Phoenix desktop's attach button behaves. |
+| betterYoutubeEmbeds.desktop | n/a | Injects scripts into YouTube iframes (ad filter, UMG-block recovery). Electron frames only. |
+| biggerStreamPreview | needs: context-menu-item, media-viewer-hook | "View Stream Preview" in the stream context menu, opening the `/streams/:key/preview` image large. |
+| blurNsfw | plugin | Gateway hook on MESSAGE_CREATE/UPDATE plus `onResponse` on message history: in NSFW channels (from the `channels` cache) mark attachments as spoilers, so Phoenix's own spoiler blur stands in for the CSS hover blur. Ignore-list as a setting. |
+| callTimer | needs: voice-api | Shows elapsed time in the voice connection panel. The join time can be tracked from own VOICE_STATE_UPDATE, but there is nowhere to draw it. |
+| characterCounter | needs: composer-text-hook | Live character count with colouring near the limit under the chat input. |
+| clearURLs | upstream | `clear-urls` |
+| clientTheme | needs: theme-css | Tints the client with a chosen color via CSS variables. |
+| colorSighted | needs: ui-patch:status-masks | Replaces colorblind status shapes with plain dots. |
+| consoleJanitor | n/a | Silences Discord web console loggers. |
+| consoleShortcuts | n/a | DevTools console aliases for webpack stores. The debug shell's `-Eval` covers the need. |
+| copyEmojiMarkdown | plugin | Approximation: a message action, visible when the content has custom emoji, that copies `<:name:id>` (via `choose` when there are several). Vencord uses the emoji context menu (context-menu-item). |
+| copyFileContents | plugin | A message action, visible on messages with text attachments, that fetches the attachment URL with `phoenix.fetch` and copies it (or shows it in `showSheet`). |
+| copyUserURLs | needs: context-menu-item | "Copy User URL" in the user context menu. A message action for the author's URL is a partial interim. |
+| crashHandler | n/a | React error-boundary recovery in the web client. |
+| customCommands | needs: slash-commands | User-defined tags as slash commands with `{{arg}}` templating and ephemeral replies. `commands.register` is a no-op on desktop. |
+| customIdle | needs: native-patch:idle-timeout | Changes or disables the auto-idle timeout, optionally staying idle until confirmed. |
+| customRPC | needs: rich-presence-api | Sets a fully custom Rich Presence activity. Plugins cannot send presence. |
+| dearrow | upstream | `dearrow` |
+| decor | big | Custom avatar decorations from Decor's own service: profile customization section, a creation/picker UI, and patching the decoration URL for other users. |
+| devCompanion.dev | n/a | WebSocket link to the Vencord VS Code extension for testing patches. Vencord dev tooling. |
+| directFileDownload.desktop | needs: native-patch:file-download | Downloads attachments straight to disk instead of opening the browser. No file-write API, and Phoenix's download path is unknown. |
+| disableCallIdle | needs: native-patch:voice-idle-timeout | Stops the 3-minute DM call kick and AFK channel move. |
+| DisableDeepLinks (noDeepLinks.web) | n/a | Web-only "open in app" modal. |
+| dontRoundMyTimestamps | needs: native-patch:timestamp-rounding | Rounds relative timestamps down (`moment.relativeTimeRounding`). Phoenix formats them in Rust. |
+| experiments | needs: native-patch:developer-flag | Unlocks the experiments/developer settings. The Android runtime has a staff hook, so check whether Desktop Phoenix has a similar flag. |
+| expressionManager | big | Clone, edit and delete emoji/stickers from picker context menus, plus copy/save sticker links and remove-from-recents. Needs context menus on picker items, upload flows and permission checks. |
+| F8Break | n/a | Hits `debugger` on F8 in the web DevTools. Phoenix has no JS DevTools; the debug shell and `phoenix.native.hook` cover debugging. |
+| FakeNitro | upstream | `fakenitro` |
+| FakeProfileThemes | plugin | Decode 3y3-encoded colors from the bio in `discord.onResponse` on `/users/:id/profile` and set `user_profile.theme_colors`; a settings page builds the encoded string and copies it. Check that Desktop Phoenix draws theme colors (upstream `no-profile-themes` suggests it does). |
+| FavoriteEmojiFirst | needs: native-patch:emoji-autocomplete-order | Re-sorts the `:` emoji autocomplete so favorites come first. Autocomplete ordering lives in the client. |
+| FixCodeblockGap | n/a | Fixes a regex in Discord web's markdown parser that keeps a blank line after code blocks. Phoenix has its own parser; check whether the gap exists before doing anything. |
+| FixImagesQuality | needs: native-patch:image-src | Rewrites attachment image src to full resolution / original. Phoenix builds media-proxy URLs itself; rewriting `proxy_url` in gateway payloads is worth one try but probably not honored. |
+| FixSpotifyEmbeds | n/a | Electron main-process injection into Spotify embed iframes to set volume. No iframes in Phoenix. |
+| ForceOwnerCrown | needs: member-decoration-guild | Crown for the guild owner in big servers. `owner_id` is in the `guilds` cache table, but the member decoration ctx has no guild id. |
+| FriendInvites | plugin | Create/list/revoke friend invites (`POST/GET/DELETE /users/@me/invites`) from settings-page buttons, with `copy` + `toast`. Vencord's form is slash commands (no-op on desktop). |
+| FullSearchContext | needs: ui-patch:search-context-menu | Gives search-result messages the full message context menu. |
+| GameActivityToggle | needs: user-panel-button | Button by mic/deafen toggling `show_current_game` (settings proto). A settings-page switch works today but misses the point; Phoenix may already have this in Activity Privacy. |
+| GifPaste | needs: ui-patch:gif-picker-select, composer-text-hook | Picking a GIF inserts its URL into the composer instead of sending. |
+| GifProviderSwitcher | plugin | Swap GIF search to Tenor/Giphy: `discord.onResponse` on `/gifs/search`, `/gifs/trending`, `/gifs/suggest` replaces results with ones from `phoenix.fetch`. Untested whether Desktop Phoenix's GIF picker hits those paths through the hooked transport. |
+| GreetStickerPicker | plugin | Choose the greet sticker: settings select of the Wumpus greet stickers, `discord.onRequest` rewrites `sticker_ids` on `POST /channels/:id/greet`. Vencord's right-click menu on the wave button would need context-menu-item. |
+| HideAttachments (HideMedia) | needs: ui-patch:hide-message-media | Per-message hover toggle that hides attachments/embeds. The toggle fits `addMessageAction`; hiding already-rendered media in place has no primitive. |
+| IgnoreActivities | needs: native-patch:outgoing-presence | Filters games/activities out of your own presence. Detection and presence send are in the client (gateway op 3, not HTTP). |
+| iLoveSpam | plugin | Gateway `before` on messageCreate/messageUpdate (and `onResponse` on `/channels/:id/messages`) clears the spammer bit (1<<20) in author flags. Check that Phoenix hides "likely spammer" messages first. |
+| ImageFilename | needs: ui-patch:image-tooltip | Hover tooltip with the image file name/URL. |
+| ImageLink | needs: native-patch:hide-embed-link | Keeps the link text visible when a message is only an image link. Check Phoenix hides it at all. |
+| ImageZoom | needs: media-viewer-hook | Lens/scroll zoom in the image viewer. |
+| ImplicitRelationships | needs: ui-patch:friends-section | "Implicit" friends tab from user affinities (type 5 relationships). Data is reachable via `discord.get`; the list section is not. |
+| IrcColors | needs: native-patch:username-color | Per-user hashed name colors in chat and member list. Header decorations are icons only. |
+| JumpToTop | needs: chat-header-button, navigate | Header button that jumps to the channel's first message. |
+| KeepCurrentChannel | needs: navigate | Restores the last channel on launch/account switch. Saving works via gateway hooks + storage; jumping does not. Check whether Phoenix already restores. |
+| LoadingQuotes | needs: native-patch:loading-text | Replaces the loading-screen quotes. |
+| MemberCount | needs: ui-patch:member-list-header | Online/total/voice counts in member list and server tooltip. Counts are derivable from gateway member-list events; nowhere to draw them. |
+| MentionAvatars | needs: ui-patch:mention-render | Avatars/role icons inside mention pills. |
+| MessageClickActions | needs: message-click-hook | Double-click to edit/reply, Backspace+click to delete. Also needs reply/edit actions callable from plugins. |
+| MessageLatency | upstream | `message-latency` |
+| MessageLinkEmbeds | plugin | Text preview of linked messages via `addMessageAccessory` (async render), reading `stores.sql` first and `discord.get` on `/channels/:c/messages?around=` otherwise. Text only, not a rich embed. |
+| MessageLogger | upstream | `message-logger` |
+| MoreQuickReactions | needs: native-patch:quick-reaction-count | Raises the 3-reaction limit in the message hover bar. |
+| MusicRichPresence | needs: rich-presence-api | Last.fm/ListenBrainz now-playing as activity via `LOCAL_ACTIVITY_UPDATE`. Polling works through `phoenix.fetch`; setting your own activity does not. |
+| MutedServersActivityBadge | needs: native-patch:guild-activity-badge | Shows the voice/activity badge on muted servers. |
+| MutualGroupDMs | needs: profile-section | Mutual group DMs in profiles. Data is in the `channels` cache (type 3 recipients) via `stores.sql`. |
+| NewGuildSettings | plugin | On joining a guild (gateway `after` on guildCreate for an unseen id, or `onResponse` on `POST /invites/:code`), `discord.patch` `/users/@me/guilds/:id/settings` with the configured mute/suppress options. Vencord's guild context-menu entry would need context-menu-item. |
+| NoBlockedMessages | plugin | Gateway `before` on messageCreate returns `false` for blocked/ignored authors (relationships via `stores.sql` or `/users/@me/relationships`); `onResponse` filters `/channels/:id/messages` history. |
+| NoDevtoolsWarning | n/a | Electron DevTools "HOLD UP" banner. |
+| NoF1 | needs: native-patch:keybinds | Removes the F1 help keybind. Check whether Desktop Phoenix binds F1 at all; n/a if not. |
+| NoMaskedUrlPaste | needs: native-patch:composer-paste | Pasting a link over selected text makes a masked link; this turns that off. Check Phoenix does it. |
+| NoMiddleClickPaste | n/a | Linux-only DOM mouseup fix; Desktop Phoenix runs on Windows. |
+| NoMosaic | needs: native-patch:attachment-layout | Turns the image/video mosaic grid into full-size stacked attachments and inline video. All client layout, nothing in the payload to rewrite. |
+| NoOnboardingDelay | n/a | Patches a 3 s `3e3` timer in the web onboarding cover. Recheck whether Phoenix's onboarding has the same delay. |
+| NoPendingCount | needs: native-patch:pending-badge-count | Zeroes the friend-request, message-request and Nitro-offer badge counts without changing the lists. Stripping relationships from payloads would empty the Pending tab too, and READY may not pass the hooks. |
+| NoProfileThemes | upstream | `no-profile-themes` |
+| NoReplyMention | upstream | `no-reply-mention` (`discord.onRequest`) |
+| NoServerEmojis | needs: emoji-autocomplete-hook | Filters server emojis out of the `:` autocomplete. Same hook FavoriteEmojiFirst needs. |
+| NoSystemBadge (desktop) | needs: native-patch:taskbar-badge | Stops the taskbar overlay and tray unread badge. Phoenix draws those itself, and `runtime-desktop` already owns a tray. |
+| NotificationVolume | needs: native-patch:notification-sound-volume | Scales in-app sound volume separately from the output volume. Voice/audio engine internals. |
+| NoTypingAnimation | n/a | Freezes the CSS/React typing-dots cycle to save CPU. Phoenix's native renderer has its own animation. Recheck its cost before porting. |
+| NoUnblockToJump | needs: native-patch:blocked-jump-gate | Skips the "unblock to jump" dialog when you jump to a blocked user's message. |
+| oneko | n/a | Evals a DOM script that draws a cat chasing the cursor. Would need an overlay-sprite primitive, which is not worth it for a toy. |
+| OnePingPerDM | plugin (untested) | Gateway `before` on `messageCreate` for DMs/GDMs: if the channel already has unread messages (`read_states` via `stores.sql`), set `flags \ | = 4096` (SUPPRESS_NOTIFICATIONS), with the mention/@everyone exceptions. Unknown whether Phoenix honors the flag on incoming messages, and the flag may get cached. |
+| OpenInApp | needs: link-open-hook, open-external | Rewrites Spotify/Steam/Epic/Tidal/Apple Music links (and connected-account clicks) to app protocols. Needs a link-click intercept plus an `openExternal` that the plugin API lacks. |
+| OverrideForumDefaults | plugin? | Overrides the client fallback forum layout/sort. Try a gateway rewrite of `default_forum_layout`/`default_sort_order` on channel payloads when they are unset. Check that Phoenix has gallery layout, and that the channels don't arrive only in READY. Fallback is native-patch:forum-defaults. |
+| PauseInvitesForever | plugin | Adds "pause indefinitely" (`PATCH /guilds/:id` features += `INVITES_DISABLED`). Port it as a settings-page button that uses `choose` to pick among the cached guilds you can manage. Account-mutating, so don't test it on real guilds. The inline link in Discord's invite sheet would need ui-patch:invite-pause-sheet. |
+| PermissionFreeWill | needs: native-patch:permission-lockout-checks | Skips client-side lockout and onboarding-threshold checks in the channel permission editor. Check first whether Phoenix even has those checks. |
+| PermissionsViewer | needs: context-menu-item, user-popout-element | Permission breakdown for users, channels and roles from user/channel/guild menus and the roles popout. Permissions can be computed from `stores.sql` and shown with `openPage`. The entry points are missing. |
+| petpet | needs: slash-commands, image-codec, message-upload | `/petpet` renders a headpat GIF from an image, URL or avatar. Needs commands (a desktop no-op), image decode and GIF encode in QuickJS (Vencord uses canvas), and an attachment upload. |
+| PictureInPicture | needs: media-viewer-hook, pip-window | Adds a PiP button next to Download on video attachments. Phoenix has no browser `<video>`, so this needs a native floating player. |
+| PinDMs | needs: context-menu-item, ui-patch:dm-list-sections | Pinned, colored, collapsible DM categories at the top of the DM list. Close to `big`. |
+| PlainFolderIcon | needs: ui-patch:guild-folder-icon | Shows a plain folder icon instead of the 2x2 mini guild icons. Pure appearance. |
+| PlatformIndicators | upstream | `platform-indicators`. Primitives in use: member-decoration and message-header-decoration icons (both working). Vencord also patches avatar status masks, which would be ui-patch:avatar-status. |
+| PreviewMessage | needs: composer-button, composer-text-hook | Composer button that shows the draft (and attachments) as a local message. `messages.addLocal` covers the display. The button and reading the draft are missing. |
+| QuickMention | needs: composer-text-hook | Message-toolbar button that inserts `<@id>` into the composer. `addMessageAction` works as the trigger (or message-popover-button for Vencord's placement). It needs text insertion. |
+| QuickReply | needs: keybind-hook, native-patch:start-reply-edit | Ctrl+Up/Down to reply and Ctrl+Shift+Up/Down to edit the neighboring messages. Needs global keybinds and a way to start a reply or edit on a message. |
+| ReactErrorDecoder | n/a | Decodes minified React errors. There is no React in Phoenix. |
+| ReadAllNotificationsButton | done (v1) | `read-all`, a button on its settings page. Vencord's placement under Home needs server-rail-button. |
+| RelationshipNotifier | plugin | Gateway `after` on RELATIONSHIP_REMOVE / GUILD_DELETE (skip `unavailable`) / CHANNEL_DELETE (type 3) → `ui.notify`. `discord.onRequest` on your own DELETEs (`/users/@me/relationships/:id`, `/users/@me/guilds/:id`, `/channels/:id`) skips self-removals. Names come from `stores.sql`, and startup can diff the cached guilds/groups against a snapshot in storage to catch offline removals. |
+| ReplaceGoogleSearch | needs: context-menu-item, open-external | Swaps "Search with Google" in the text-selection menu for other engines. Check whether Phoenix's selection menu has the item at all. |
+| ReplyTimestamp | needs: ui-patch:reply-preview | Timestamp on the replied-message preview above a reply. Content accessories land under the content, not in the reply bar, and header text is not drawn on desktop. |
+| RevealAllSpoilers | needs: ui-patch:spoiler-reveal | Ctrl-click reveals every spoiler in a message, Ctrl+Shift-click every spoiler in the chat. Needs a spoiler click hook with modifiers. |
+| ReverseImageSearch | needs: open-external | Image context menu → Google/Yandex/SauceNAO/etc. `addMessageAction` (visible when the message has an image attachment) + `choose` engine works now; it can only `copy` the search URL until there's an open-external. Vencord's exact spot is context-menu-item. |
+| ReviewDB | big | Upstream `reviewdb` is a profile tab, a no-op on desktop: needs profile-section/addProfileTab on desktop, plus user-popout-element and context-menu-item for full parity |
+| RoleColorEverywhere | needs: ui-patch:role-colors | Top-role color on mentions (and in the composer), member-list role headers, voice users, reactors, poll voters, and optionally message text. Many separate Phoenix views. Close to `big`. |
+| SecretRingToneEnabler | needs: native-patch:ringtone-choice | Forces the 1/1000 secret ringtone (or Snow Halation only). Phoenix picks sounds natively. |
+| SendTimestamps | plugin (partial) | The `HH:MM` → `<t:…:t>` rewrite works today with `messages.onSend`. The date-picker composer button needs composer-button. |
+| ServerInfo | needs: context-menu-item | "Server Info" in the guild menu opens a modal (owner, created, members, roles, friends/blocked in server). The content works with `openPage` + `stores.sql` + `discord.get`. Only the entry point is missing. |
+| ServerListIndicators | needs: server-rail-button | Online-friend / server count above the server list. Counts come from presence gateway hooks and `stores.sql`. |
+| ShikiCodeblocks (desktop) | needs: ui-patch:codeblock-render | Replaces code block rendering with VS Code-style Shiki highlighting. Shiki's WASM and DOM rendering won't port. Check whether Phoenix already highlights code blocks. |
+| ShowAllMessageButtons | needs: native-patch:message-toolbar-expanded | Always shows the shift-expanded message hover toolbar. |
+| ShowConnections | needs: profile-section | Connected-account icons in user popouts; data is `connected_accounts` from `GET /users/:id/profile`, only the placement is missing |
+| ShowHiddenChannels | big | ~25 patches: fake-permission channel list, locked-channel screen, voice/stage views, unread store. Interim idea from PORTS.md (a page listing hidden channels) still stands |
+| ShowHiddenThings | needs: native-patch:permission-checks | Three permission checks forced true (timeout icon in chat, invites-paused tooltip, mod view menu item) |
+| ShowMeYourName | done (v1) | Primitive for a clean version: header-decoration-text |
+| ShowTimeoutDuration | needs: header-decoration-text | Countdown next to the timeout icon; `communication_disabled_until` comes from member payloads/cache |
+| SilentMessageToggle | needs: composer-button | Toggle state; the send side works today by setting flag 4096 (`@silent`) in `onRequest` on POST messages |
+| SilentTyping | upstream | `silent-typing`. No primitive needed (drops POST `/typing` via `onRequest`) |
+| SortFriendRequests | needs: ui-patch:friends-list | Sort pending requests by `since` and show the date; `since` is in the relationships payload |
+| SpotifyControls | big | Full Spotify player widget above the account panel, plus Spotify Web API controls |
+| SpotifyCrack | needs: native-patch:spotify | Spoof `product=premium` on Spotify's `/v1/me` and skip voice auto-pause; those requests go to api.spotify.com, not through `discord.onResponse` |
+| SpotifyShareCommands | needs: slash-commands | /track /album /artist; current track readable from own presence (SPOTIFY activity) via gateway hooks |
+| StartupTimings | n/a | Vencord/webpack startup perf page |
+| StickerPaste | needs: emoji-picker-hook | Sticker pick inserts into composer instead of sending; needs a sticker-picker press hook (same family as `onEmojiPick`) |
+| StreamerModeOnStream | needs: settings-toggle-native | Own go-live detectable from `VOICE_STATE_UPDATE.self_stream`; flipping Phoenix's streamer mode needs a native toggle |
+| SuperReactionTweaks | needs: native-patch:super-reactions | Burst-effect concurrent-play limit and reaction-picker default to super |
+| TextReplace | upstream | `text-replace`. No primitive needed (rewrites outgoing message via `onRequest`); composer-text-hook would allow live replace |
+| ThemeAttributes | n/a | Adds data-attributes/CSS vars for themes; no DOM in Phoenix |
+| Translate | upstream | `translate` (message action) |
+| TypingIndicator | needs: ui-patch:channel-list | Typing dots/avatars on channel list rows; data from `TYPING_START` gateway hook is easy |
+| TypingTweaks | needs: ui-patch:typing-indicator | Avatars and role colours inside Phoenix's own typing bar |
+| Unindent | plugin | Strip common indent in code blocks: `onRequest` on POST/PATCH messages, gateway before-hook on MESSAGE_CREATE/UPDATE for display (mind the edit-box caveat in AGENTS.md) |
+| UnlockedAvatarZoom | needs: native-patch:avatar-crop-zoom | Raise the avatar crop slider max |
+| UnsuppressEmbeds | plugin | `addMessageAction` (visible when flags&4 or embeds) -> `discord.patch` message flags |
+| UserMessagesPronouns | needs: header-decoration-text | Pronouns next to author name; pronouns from `/users/:id/profile` |
+| UserVoiceShow | plugin | Voice icon via `addMessageHeaderDecoration` (icons) and `addMemberDecoration`, voice states tracked from `VOICE_STATE_UPDATE`/guild payloads. Profile placement needs profile-section, click-to-join needs voice-api |
+| USRBG | needs: native-patch:banner-url | Third-party banner URLs into profiles and voice tiles; Phoenix builds banner URLs from hashes, so payload rewrite cannot point elsewhere |
+| ValidReply | needs: native-patch:reply-fetch | Fetch "could not be loaded" replies on hover. Check first whether Phoenix already fetches them |
+| ValidUser | needs: native-patch:mention-user-fetch | Resolve @unknown-user mentions by fetching the user. Check first whether Phoenix already does |
+| VcDoubleClick | needs: native-patch:voice-channel-click | Join voice on double click instead of single |
+| VcNarrator | needs: tts-api | Speak join/leave/move from `VOICE_STATE_UPDATE` (gateway hooks work); needs speech synthesis |
+| VencordToolbox | n/a | Vencord quick-actions titlebar button (plumbing); would be chat-header-button if wanted |
+| ViewIcons | needs: context-menu-item, media-viewer-hook | View avatar/banner/server icon from user/guild/GDM menus and clickable profile avatars |
+| ViewRaw | upstream | `view-raw` (message action + openPage). Non-message targets need context-menu-item |
+| VoiceDownload | plugin | `addMessageAction` on voice messages (flag 1<<13) copying the attachment URL; an inline button on the player would need ui-patch:voice-message-player, and opening it directly an open-url primitive |
+| VoiceMessages | needs: audio-recording, composer-button | Record and send voice messages; upload + POST with waveform is doable via `discord.request` |
+| VolumeBooster | needs: native-patch:per-user-volume-cap | Raise user/stream volume slider max |
+| WebContextMenus | n/a | Web-only context menus |
+| WebKeybinds | n/a | Web-only keybinds |
+| WebPWA | n/a | Browser PWA |
+| WebScreenShare | n/a | Browser screenshare options |
+| WebScreenShareFixes | n/a | Chromium WebRTC bitrate/codec SDP fixes |
+| WhoReacted | needs: ui-patch:reactions | Reactor avatars beside reactions; data from `GET .../reactions/:emoji` |
+| XSOverlay | needs: local-socket | Forward notifications from MESSAGE_CREATE/CALL_UPDATE (gateway hooks work) to XSOverlay over a localhost WebSocket/UDP |
