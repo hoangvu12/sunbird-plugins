@@ -61,7 +61,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | in the fork (`guildId` in the member decoration ctx): ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: plugin 15, ported 16, upstream 12, done 1, needs 92, big 6, n/a 25.
+Totals: plugin 15, ported 17, upstream 12, done 1, needs 91, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -222,7 +222,7 @@ Totals: plugin 15, ported 16, upstream 12, done 1, needs 92, big 6, n/a 25.
 | VcDoubleClick | needs: native-patch:voice-channel-click | Join voice on double click instead of single |
 | VcNarrator | needs: tts-api | Speak join/leave/move from `VOICE_STATE_UPDATE` (gateway hooks work); needs speech synthesis |
 | VencordToolbox | n/a | Vencord quick-actions titlebar button (plumbing); would be chat-header-button if wanted |
-| ViewIcons | needs: context-menu-item, media-viewer-hook | View avatar/banner/server icon from user/guild/GDM menus and clickable profile avatars |
+| ViewIcons | ported (lite) | `view-icons-lite`. "Copy Avatar URL" in the user menu (avatar, server avatar and banner, decoration, picked with `choose`) and "Copy Icon URL" in the guild menu (icon, banner, splash), at a set size (4096 by default) and format. Needs media-viewer-hook to open them like Vencord; user banners (profile fetch), group DM icons and clickable profile avatars are left out. |
 | ViewRaw | upstream | `view-raw` (message action + openPage). Non-message targets need context-menu-item |
 | VoiceDownload | plugin | `addMessageAction` on voice messages (flag 1<<13) copying the attachment URL; an inline button on the player would need ui-patch:voice-message-player, and opening it directly an open-url primitive |
 | VoiceMessages | needs: audio-recording, composer-button | Record and send voice messages; upload + POST with waveform is doable via `discord.request` |
