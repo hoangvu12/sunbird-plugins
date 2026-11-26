@@ -61,7 +61,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | 1: ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: plugin 14, ported 8, upstream 12, done 2, needs 100, big 6, n/a 25.
+Totals: plugin 13, ported 9, upstream 12, done 2, needs 100, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -118,7 +118,7 @@ Totals: plugin 14, ported 8, upstream 12, done 2, needs 100, big 6, n/a 25.
 | FixImagesQuality | needs: native-patch:image-src | Rewrites attachment image src to full resolution / original. Phoenix builds media-proxy URLs itself; rewriting `proxy_url` in gateway payloads is worth one try but probably not honored. |
 | FixSpotifyEmbeds | n/a | Electron main-process injection into Spotify embed iframes to set volume. No iframes in Phoenix. |
 | ForceOwnerCrown | needs: member-decoration-guild | Crown for the guild owner in big servers. `owner_id` is in the `guilds` cache table, but the member decoration ctx has no guild id. |
-| FriendInvites | plugin | Create/list/revoke friend invites (`POST/GET/DELETE /users/@me/invites`) from settings-page buttons, with `copy` + `toast`. Vencord's form is slash commands (no-op on desktop). |
+| FriendInvites | ported | `friend-invites`. Settings-page buttons: create (copies the link), view (`openPage` with copy buttons) and revoke all (confirmed with `choose`). Vencord's slash commands are a no-op on desktop. |
 | FullSearchContext | needs: ui-patch:search-context-menu | Gives search-result messages the full message context menu. |
 | GameActivityToggle | needs: user-panel-button | Button by mic/deafen toggling `show_current_game` (settings proto). A settings-page switch works today but misses the point; Phoenix may already have this in Activity Privacy. |
 | GifPaste | needs: ui-patch:gif-picker-select, composer-text-hook | Picking a GIF inserts its URL into the composer instead of sending. |
