@@ -61,7 +61,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | 1: ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: plugin 16, ported 6, upstream 12, done 2, needs 100, big 6, n/a 25.
+Totals: plugin 15, ported 7, upstream 12, done 2, needs 100, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -186,7 +186,7 @@ Totals: plugin 16, ported 6, upstream 12, done 2, needs 100, big 6, n/a 25.
 | ReviewDB | big | Upstream `reviewdb` is a profile tab, a no-op on desktop: needs profile-section/addProfileTab on desktop, plus user-popout-element and context-menu-item for full parity |
 | RoleColorEverywhere | needs: ui-patch:role-colors | Top-role color on mentions (and in the composer), member-list role headers, voice users, reactors, poll voters, and optionally message text. Many separate Phoenix views. Close to `big`. |
 | SecretRingToneEnabler | needs: native-patch:ringtone-choice | Forces the 1/1000 secret ringtone (or Snow Halation only). Phoenix picks sounds natively. |
-| SendTimestamps | plugin (partial) | The `HH:MM` → `<t:…:t>` rewrite works today with `messages.onSend`. The date-picker composer button needs composer-button. |
+| SendTimestamps | ported | `send-timestamps`. The `` `HH:MM` `` → `<t:…:t>` rewrite through `messages.onSend`. The date-picker composer button needs composer-button. |
 | ServerInfo | needs: context-menu-item | "Server Info" in the guild menu opens a modal (owner, created, members, roles, friends/blocked in server). The content works with `openPage` + `stores.sql` + `discord.get`. Only the entry point is missing. |
 | ServerListIndicators | needs: server-rail-button | Online-friend / server count above the server list. Counts come from presence gateway hooks and `stores.sql`. |
 | ShikiCodeblocks (desktop) | needs: ui-patch:codeblock-render | Replaces code block rendering with VS Code-style Shiki highlighting. Shiki's WASM and DOM rendering won't port. Check whether Phoenix already highlights code blocks. |
