@@ -1,5 +1,5 @@
 // @description Marks every server channel read at once, a port of Vencord's ReadAllNotificationsButton
-// @version 1.0.0
+// @version 1.1.0
 // @author ported from Vencord (kemo)
 
 // Phoenix's cache keys channels `<guild>:<channel>` and read states `<channel>`, both zero-padded to
@@ -102,7 +102,16 @@ phoenix.settings.define({
   },
 });
 
-// Mobile only: desktop Phoenix has no header buttons yet, so there it lives on the settings page.
+// Vencord's placement, under Home. Runtimes without server rail buttons keep the settings button.
+const CHECK =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2Z"/></svg>';
+phoenix.ui.addServerRailButton?.({
+  id: "read-all",
+  icon: CHECK,
+  tooltip: "Read all",
+  onPress: () => void readAll(),
+});
+
 phoenix.ui.addHeaderButton({
   icon: "res://ic_mana_checkmark_large",
   label: "Read all",
