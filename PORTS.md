@@ -61,7 +61,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | in the fork (`guildId` in the member decoration ctx): ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: plugin 15, ported 13, upstream 12, done 1, needs 95, big 6, n/a 25.
+Totals: plugin 15, ported 14, upstream 12, done 1, needs 94, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -78,7 +78,7 @@ Totals: plugin 15, ported 13, upstream 12, done 1, needs 95, big 6, n/a 25.
 | betterFolders | big | Puts open folders in a second guild sidebar, plus folder auto-open/close behaviour. A new screen region in the server rail. |
 | betterGifAltText | needs: ui-patch:image-alt-text | Sets GIF accessibility alt text from the GIF's tags or filename instead of "GIF". |
 | betterGifPicker | needs: ui-patch:gif-picker-tab | Opens the GIF picker on Favorites by default. |
-| betterRoleContext | needs: context-menu-item | Copy role color, edit role and view role icon from the role context menu in profiles and member list headers. |
+| betterRoleContext | ported | `better-role-context`. "Copy Role Color" (primary color for gradient roles) and "Copy Role Icon URL" (or the role's unicode emoji) in the role context menu, roles looked up across the `guilds` cache. No image viewer, so the icon URL is copied. Edit Role and View Role Members are left out. |
 | betterRoleDot | needs: ui-patch:role-dot | With the "role dot" accessibility mode, shows both the dot and colored names, and copies the color on click. |
 | betterSearch | needs: native-patch:search-filters | Adds hidden search filters (author type, has:, etc.) to the search box parser and autocomplete. An interim could rewrite leftover tokens in `GET .../messages/search` via `onRequest`, if Phoenix passes them through as `content`. |
 | betterSessions | plugin | Partial: poll `GET /auth/sessions` and `notify` on new ones; an `openPage` listing sessions with exact timestamps and custom names in `storage`. Names inside Discord's own Devices page would need a ui-patch. |
