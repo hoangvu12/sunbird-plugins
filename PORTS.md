@@ -49,7 +49,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | media-viewer-hook | 4: BiggerStreamPreview, ImageZoom, PictureInPicture, ViewIcons |
 | open-external | 4: OpenInApp, ReplaceGoogleSearch, ReverseImageSearch, VoiceDownload |
 | profile-section | 3 (+1): MutualGroupDMs, ReviewDB, ShowConnections; optional UserVoiceShow |
-| header-decoration-text | in the fork (`spans` on header decorations): ShowMeYourName, ShowTimeoutDuration ported; UserMessagesPronouns open |
+| header-decoration-text | in the fork (`spans` on header decorations): ShowMeYourName, ShowTimeoutDuration, UserMessagesPronouns ported |
 | slash-commands (desktop) | 3 (+1): CustomCommands, petpet, SpotifyShareCommands; FriendInvites' Vencord form |
 | server-rail-button | 2: ReadAllNotificationsButton, ServerListIndicators |
 | emoji-autocomplete-hook | 2: FavoriteEmojiFirst, NoServerEmojis |
@@ -61,7 +61,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | in the fork (`guildId` in the member decoration ctx): ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: plugin 14, ported 18, upstream 12, done 1, needs 91, big 6, n/a 25.
+Totals: plugin 13, ported 19, upstream 12, done 1, needs 91, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -214,7 +214,7 @@ Totals: plugin 14, ported 18, upstream 12, done 1, needs 91, big 6, n/a 25.
 | Unindent | ported | `unindent`. `messages.onSend` and the edit PATCH for what you send; gateway `before` on MESSAGE_CREATE/UPDATE and an `onResponse` on message history for what you read (one switch). |
 | UnlockedAvatarZoom | needs: native-patch:avatar-crop-zoom | Raise the avatar crop slider max |
 | UnsuppressEmbeds | ported | `unsuppress-embeds`. "Unsuppress embeds" and "Suppress embeds" message actions PATCH the message `flags`. No embed-permission pre-check: Discord answers 403 and a toast shows it. |
-| UserMessagesPronouns | plugin (header-decoration-text in the fork) | Pronouns next to author name; pronouns from `/users/:id/profile` |
+| UserMessagesPronouns | ported | `user-messages-pronouns`. Muted "• pronouns" header decoration text after the author. Read from storage, then Phoenix's cached profiles (`meta` `domain.profiles`), then Phoenix's own `/users/:id/profile` replies (`onResponse`), then a slow queue of the plugin's own GETs (one at a time, 3 s apart, 60 an hour, pause on 429; a setting turns it off). Kept a day in storage, empty answers too. Global pronouns only: the header has no guild, so server pronouns are not used. No tooltip; bots and system users are skipped. |
 | UserVoiceShow | plugin | Voice icon via `addMessageHeaderDecoration` (icons) and `addMemberDecoration`, voice states tracked from `VOICE_STATE_UPDATE`/guild payloads. Profile placement needs profile-section, click-to-join needs voice-api |
 | USRBG | needs: native-patch:banner-url | Third-party banner URLs into profiles and voice tiles; Phoenix builds banner URLs from hashes, so payload rewrite cannot point elsewhere |
 | ValidReply | needs: native-patch:reply-fetch | Fetch "could not be loaded" replies on hover. Check first whether Phoenix already fetches them |
