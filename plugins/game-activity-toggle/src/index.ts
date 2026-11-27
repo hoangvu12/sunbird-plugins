@@ -1,5 +1,5 @@
 // @description A user panel button next to mute and deafen that turns sharing your detected activity on and off, a port of Vencord's GameActivityToggle
-// @version 1.0.0
+// @version 1.0.1
 // @author ported from Vencord (Nuckyz, RuukuLada)
 
 import { expose } from "../../../lib/expose";
@@ -19,6 +19,8 @@ const STATUS = 11;
 /// StatusSettings.show_current_game, a `google.protobuf.BoolValue` (default true).
 const SHOW_CURRENT_GAME = 3;
 const DANGER = 0xfff23f43;
+/// Reads of the setting at startup before giving up, each after one of Phoenix's own requests.
+const INITIAL_READS = 5;
 
 const GAME =
   "M3.06 20.4q-1.53 0-2.37-1.065T.06 16.74l1.26-9q.27-1.8 1.605-2.97T6.06 3.6h11.88q1.8 0 3.135 1.17t1.605 2.97l1.26 9q.21 1.53-.63 2.595T20.94 20.4q-.63 0-1.17-.225T18.78 19.5l-2.7-2.7H7.92l-2.7 2.7q-.45.45-.99.675t-1.17.225Zm14.94-7.2q.51 0 .855-.345T19.2 12q0-.51-.345-.855T18 10.8q-.51 0-.855.345T16.8 12q0 .51.345 .855T18 13.2Zm-2.4-3.6q.51 0 .855-.345T16.8 8.4q0-.51-.345-.855T15.6 7.2q-.51 0-.855.345T14.4 8.4q0 .51.345 .855T15.6 9.6ZM6.9 13.2h1.8v-2.1h2.1v-1.8h-2.1v-2.1h-1.8v2.1h-2.1v1.8h2.1v2.1Z";
@@ -159,6 +161,7 @@ interface ProtoReply {
 
 let shown: boolean | null = null;
 let busy = false;
+let reads = 0;
 
 const add = phoenix.ui.addUserPanelButton;
 const button = add?.({
@@ -218,9 +221,35 @@ if (button) {
       if (show !== shown) draw(show);
     } catch {}
   });
+  readInitial();
+}
+
+/// Reads the setting once Phoenix has a session. `phoenix.discord` rejects until Phoenix's own
+/// first API request carried one, which at startup comes after plugins load, so a failed read
+/// waits for Phoenix's next request and tries again.
+function readInitial() {
+  reads += 1;
   current()
-    .then(({ show }) => draw(show))
-    .catch((err) => phoenix.log.warn("initial read failed", String(err)));
+    .then(({ show }) => {
+      if (shown === null) draw(show);
+    })
+    .catch((err) => {
+      if (reads >= INITIAL_READS) phoenix.log.warn("initial read failed", String(err));
+      else afterNextRequest(readInitial);
+    });
+}
+
+/// Runs `then` after the next API request Phoenix makes, outside the request's hook.
+function afterNextRequest(then: () => void) {
+  let seen = false;
+  const remove = phoenix.discord.onRequest({}, () => {
+    if (seen) return;
+    seen = true;
+    void Promise.resolve().then(() => {
+      remove();
+      then();
+    });
+  });
 }
 
 expose("game-activity-toggle", {
