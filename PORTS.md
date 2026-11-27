@@ -24,7 +24,7 @@ on a runtime primitive in the fork,
 | DisableCallIdle | ported | `disable-call-idle`. Enables the fork's `phoenix.tweaks.disableCallIdle`. The DM/group call hang-up after 180 s alone (`CallIdleManager` in `discord-desktop-voice`) is kept by answering its `2026-10-camp-in-dm` experiment lookup with bucket 1 ("keep"); the timer still runs and ends without hanging up. The AFK move and AFK disconnect in libdiscord `ops-voice/guild_afk_timeout.rs` are skipped. |
 | GameActivityToggle | ported | `game-activity-toggle`, on the fork's `addUserPanelButton` |
 | OnePingPerDM | ported | `one-ping-per-dm`. Gateway `before` on DM/GDM `messageCreate` sets SUPPRESS_NOTIFICATIONS (1<<12) while the DM is already unread, from `read_states` at load and in memory after, cleared by acks and your own messages. Whether Phoenix honors the flag on incoming messages is unverified, and the flag stays in its cache. |
-| FavoriteEmojiFirst | needs: emoji-autocomplete-hook | Same hook as NoServerEmojis |
+| FavoriteEmojiFirst | ported | `favorite-emoji-first`, on the fork's `phoenix.messages.onEmojiAutocomplete` |
 | DontRoundMyTimestamps | ported | `dont-round-my-timestamps`. Enables the fork's `phoenix.tweaks.dontRoundTimestamps`, which floors the six `round` calls in Phoenix's Rust port of moment's `relativeTime` (libdiscord `intl`) and moves the redraw scheduler to whole units. Covers `<t:..:R>`, reminders, "Last played", forum "Active" and the other relative labels; not "Today at" calendar times. |
 | FullSearchContext | ported | No plugin: the fork adds `addMessageAction` items to the search result menu |
 | VolumeBooster | needs: discord_media.exe patch | The slider max (perceptual 200, `mov r8, 0x4348000000000000` in the user and stream volume menus) and the display clamp (amplitude-to-perceptual capped at 200) live in `Discord.exe`, but the voice engine runs in `discord_media.exe`, which takes `SetUserVolume` over IPC and clamps it to `min(max(v, 0), 200) / 100` (rva `0x1872e5` on this build). Sunbird only runs in `Discord.exe`, so a raised slider would do nothing above 200%. |
@@ -53,7 +53,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | header-decoration-text | in the fork (`spans` on header decorations): ShowMeYourName, ShowTimeoutDuration, UserMessagesPronouns ported |
 | slash-commands (desktop) | 3 (+1): CustomCommands, petpet, SpotifyShareCommands; FriendInvites' Vencord form |
 | server-rail-button | 2: ReadAllNotificationsButton, ServerListIndicators |
-| emoji-autocomplete-hook | 2: FavoriteEmojiFirst, NoServerEmojis |
+| emoji-autocomplete-hook | in the fork (`phoenix.messages.onEmojiAutocomplete`): FavoriteEmojiFirst ported; NoServerEmojis can filter with it |
 | user-popout-element | 2: PermissionsViewer, ReviewDB |
 | rich-presence-api | 2: CustomRPC, MusicRichPresence |
 | navigate | 2: JumpToTop, KeepCurrentChannel |
@@ -63,7 +63,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | in the fork (`guildId` in the member decoration ctx): ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: ported 39, upstream 12, done 1, needs 85, big 5, n/a 25.
+Totals: ported 40, upstream 12, done 1, plugin 1, needs 83, big 5, n/a 25.
 
 ## All Vencord plugins
 
@@ -115,7 +115,7 @@ Totals: ported 39, upstream 12, done 1, needs 85, big 5, n/a 25.
 | F8Break | n/a | Hits `debugger` on F8 in the web DevTools. Phoenix has no JS DevTools; the debug shell and `phoenix.native.hook` cover debugging. |
 | FakeNitro | upstream | `fakenitro` |
 | FakeProfileThemes | ported | `fake-profile-themes`. `onResponse` on `GET /users/:id/profile` decodes 3y3 colors from `user_profile.bio` and `guild_member_profile.bio` into `theme_colors` (Nitro colors first, a setting). Settings take two hex colors and a "Copy 3y3" button; no color picker or live preview. Unverified that Phoenix draws theme colors on profiles without Nitro. |
-| FavoriteEmojiFirst | needs: native-patch:emoji-autocomplete-order | Re-sorts the `:` emoji autocomplete so favorites come first. Autocomplete ordering lives in the client. |
+| FavoriteEmojiFirst | ported | `favorite-emoji-first`. Moves favorites ahead in the fork's `phoenix.messages.onEmojiAutocomplete`, which hooks the sort-and-truncate step of libdiscord's emoji search (client `ops/autocomplete.rs`), so the handler sees every match before Phoenix's cut, like Vencord's `maxCount: Infinity`. `favorite` comes from `favorite_emojis` in the cached `settings.frecency` proto. Also reorders the other emoji autocompletes built on that search. Desktop only. |
 | FixCodeblockGap | n/a | Fixes a regex in Discord web's markdown parser that keeps a blank line after code blocks. Phoenix has its own parser; check whether the gap exists before doing anything. |
 | FixImagesQuality | needs: native-patch:image-src | Rewrites attachment image src to full resolution / original. Phoenix builds media-proxy URLs itself; rewriting `proxy_url` in gateway payloads is worth one try but probably not honored. |
 | FixSpotifyEmbeds | n/a | Electron main-process injection into Spotify embed iframes to set volume. No iframes in Phoenix. |
@@ -158,7 +158,7 @@ Totals: ported 39, upstream 12, done 1, needs 85, big 5, n/a 25.
 | NoPendingCount | needs: native-patch:pending-badge-count | Zeroes the friend-request, message-request and Nitro-offer badge counts without changing the lists. Stripping relationships from payloads would empty the Pending tab too, and READY may not pass the hooks. |
 | NoProfileThemes | upstream | `no-profile-themes` |
 | NoReplyMention | upstream | `no-reply-mention` (`discord.onRequest`) |
-| NoServerEmojis | needs: emoji-autocomplete-hook | Filters server emojis out of the `:` autocomplete. Same hook FavoriteEmojiFirst needs. |
+| NoServerEmojis | plugin | Filters server emojis out of the `:` autocomplete. The fork's `onEmojiAutocomplete` gives each candidate `id` and `guildId` and the open channel's `guildId`, enough for Vencord's onlyUnicode / currentServer / all. |
 | NoSystemBadge (desktop) | needs: native-patch:taskbar-badge | Stops the taskbar overlay and tray unread badge. Phoenix draws those itself, and `runtime-desktop` already owns a tray. |
 | NotificationVolume | needs: native-patch:notification-sound-volume | Scales in-app sound volume separately from the output volume. Voice/audio engine internals. |
 | NoTypingAnimation | n/a | Freezes the CSS/React typing-dots cycle to save CPU. Phoenix's native renderer has its own animation. Recheck its cost before porting. |
