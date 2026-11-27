@@ -61,7 +61,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | in the fork (`guildId` in the member decoration ctx): ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: plugin 15, ported 17, upstream 12, done 1, needs 91, big 6, n/a 25.
+Totals: plugin 7, ported 25, upstream 12, done 1, needs 91, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -81,12 +81,12 @@ Totals: plugin 15, ported 17, upstream 12, done 1, needs 91, big 6, n/a 25.
 | betterRoleContext | ported | `better-role-context`. "Copy Role Color" (primary color for gradient roles) and "Copy Role Icon URL" (or the role's unicode emoji) in the role context menu, roles looked up across the `guilds` cache. No image viewer, so the icon URL is copied. Edit Role and View Role Members are left out. |
 | betterRoleDot | needs: ui-patch:role-dot | With the "role dot" accessibility mode, shows both the dot and colored names, and copies the color on click. |
 | betterSearch | needs: native-patch:search-filters | Adds hidden search filters (author type, has:, etc.) to the search box parser and autocomplete. An interim could rewrite leftover tokens in `GET .../messages/search` via `onRequest`, if Phoenix passes them through as `content`. |
-| betterSessions | plugin | Partial: poll `GET /auth/sessions` and `notify` on new ones; an `openPage` listing sessions with exact timestamps and custom names in `storage`. Names inside Discord's own Devices page would need a ui-patch. |
+| betterSessions | ported | `better-sessions`. A Sessions page (settings button, `openPage`) with exact last-used times and a key per session; custom names as `key = name` lines in a text setting; `ui.notify` on sessions not seen before, checked at load and, when on, at most every N minutes on gateway traffic (plugins have no timers). An `onResponse` on `GET /auth/sessions` puts the name and exact time into the location line of Discord's own Devices page, if Phoenix loads it through the hooked transport. No platform icons or NEW badge in that page. |
 | betterSettings | n/a | Settings-menu crossfade, preload and cog context menu in the web UI. |
 | betterUploadButton | needs: ui-patch:upload-button-click | Single click uploads, right click opens the menu. Check first how Phoenix desktop's attach button behaves. |
 | betterYoutubeEmbeds.desktop | n/a | Injects scripts into YouTube iframes (ad filter, UMG-block recovery). Electron frames only. |
 | biggerStreamPreview | needs: context-menu-item, media-viewer-hook | "View Stream Preview" in the stream context menu, opening the `/streams/:key/preview` image large. |
-| blurNsfw | plugin | Gateway hook on MESSAGE_CREATE/UPDATE plus `onResponse` on message history: in NSFW channels (from the `channels` cache) mark attachments as spoilers, so Phoenix's own spoiler blur stands in for the CSS hover blur. Ignore-list as a setting. |
+| blurNsfw | ported | `blur-nsfw`. Gateway `before` on MESSAGE_CREATE/UPDATE and an `onResponse` on message history mark attachments in NSFW channels (or threads of one, from the `channels` cache and channel events) as spoilers: `SPOILER_` name prefix, IS_SPOILER flag, `is_spoiler`. Click-to-reveal instead of hover, no blur amount, embeds (link previews) are not covered. Marked messages stay in Phoenix's cache after the plugin is off. Ignore-list as a setting. |
 | callTimer | needs: voice-api | Shows elapsed time in the voice connection panel. The join time can be tracked from own VOICE_STATE_UPDATE, but there is nowhere to draw it. |
 | characterCounter | needs: composer-text-hook | Live character count with colouring near the limit under the chat input. |
 | clearURLs | upstream | `clear-urls` |
@@ -94,7 +94,7 @@ Totals: plugin 15, ported 17, upstream 12, done 1, needs 91, big 6, n/a 25.
 | colorSighted | needs: ui-patch:status-masks | Replaces colorblind status shapes with plain dots. |
 | consoleJanitor | n/a | Silences Discord web console loggers. |
 | consoleShortcuts | n/a | DevTools console aliases for webpack stores. The debug shell's `-Eval` covers the need. |
-| copyEmojiMarkdown | plugin | Approximation: a message action, visible when the content has custom emoji, that copies `<:name:id>` (via `choose` when there are several). Vencord uses the emoji context menu (context-menu-item). |
+| copyEmojiMarkdown | ported | `copy-emoji-markdown`. "Copy Emoji Markdown" message action, shown when the text or (a setting) the reactions hold custom emoji, copies `<:name:id>`/`<a:name:id>`, picked with `choose` when there are several. The emoji's own right-click menu (expression-picker) has no hook. |
 | copyFileContents | ported | `copy-file-contents`. A message action on messages with text attachments downloads the file with `phoenix.fetch` (re-signing an expired link via `/attachments/refresh-urls`) and copies it; `choose` picks among several. Files over 1 MB are refused. |
 | copyUserURLs | ported | `copy-user-urls`. "Copy User URL" in the user context menu through the fork's `addContextMenuItem`, copying `<https://discord.com/users/:id>` like Vencord (the brackets are a setting). |
 | crashHandler | n/a | React error-boundary recovery in the web client. |
@@ -112,7 +112,7 @@ Totals: plugin 15, ported 17, upstream 12, done 1, needs 91, big 6, n/a 25.
 | expressionManager | big | Clone, edit and delete emoji/stickers from picker context menus, plus copy/save sticker links and remove-from-recents. Needs context menus on picker items, upload flows and permission checks. |
 | F8Break | n/a | Hits `debugger` on F8 in the web DevTools. Phoenix has no JS DevTools; the debug shell and `phoenix.native.hook` cover debugging. |
 | FakeNitro | upstream | `fakenitro` |
-| FakeProfileThemes | plugin | Decode 3y3-encoded colors from the bio in `discord.onResponse` on `/users/:id/profile` and set `user_profile.theme_colors`; a settings page builds the encoded string and copies it. Check that Desktop Phoenix draws theme colors (upstream `no-profile-themes` suggests it does). |
+| FakeProfileThemes | ported | `fake-profile-themes`. `onResponse` on `GET /users/:id/profile` decodes 3y3 colors from `user_profile.bio` and `guild_member_profile.bio` into `theme_colors` (Nitro colors first, a setting). Settings take two hex colors and a "Copy 3y3" button; no color picker or live preview. Unverified that Phoenix draws theme colors on profiles without Nitro. |
 | FavoriteEmojiFirst | needs: native-patch:emoji-autocomplete-order | Re-sorts the `:` emoji autocomplete so favorites come first. Autocomplete ordering lives in the client. |
 | FixCodeblockGap | n/a | Fixes a regex in Discord web's markdown parser that keeps a blank line after code blocks. Phoenix has its own parser; check whether the gap exists before doing anything. |
 | FixImagesQuality | needs: native-patch:image-src | Rewrites attachment image src to full resolution / original. Phoenix builds media-proxy URLs itself; rewriting `proxy_url` in gateway payloads is worth one try but probably not honored. |
@@ -122,11 +122,11 @@ Totals: plugin 15, ported 17, upstream 12, done 1, needs 91, big 6, n/a 25.
 | FullSearchContext | needs: ui-patch:search-context-menu | Gives search-result messages the full message context menu. |
 | GameActivityToggle | needs: user-panel-button | Button by mic/deafen toggling `show_current_game` (settings proto). A settings-page switch works today but misses the point; Phoenix may already have this in Activity Privacy. |
 | GifPaste | needs: ui-patch:gif-picker-select, composer-text-hook | Picking a GIF inserts its URL into the composer instead of sending. |
-| GifProviderSwitcher | plugin | Swap GIF search to Tenor/Giphy: `discord.onResponse` on `/gifs/search`, `/gifs/trending`, `/gifs/suggest` replaces results with ones from `phoenix.fetch`. Untested whether Desktop Phoenix's GIF picker hits those paths through the hooked transport. |
-| GreetStickerPicker | plugin | Choose the greet sticker: settings select of the Wumpus greet stickers, `discord.onRequest` rewrites `sticker_ids` on `POST /channels/:id/greet`. Vencord's right-click menu on the wave button would need context-menu-item. |
+| GifProviderSwitcher | ported | `gif-provider-switcher`. `onResponse` on `/gifs/search`, `/gifs/suggest`, `/gifs/trending` (categories), `/gifs/trending-gifs` and `/gifs/trending-search` (all present in Discord.exe) answers with Tenor or Giphy results via `phoenix.fetch`, matching `media_format`; Tenor shares are registered on `POST /gifs/select`. Provider picked in settings, not in the picker. One page of 50 per search, as reply hooks time out after 4 s. No `/tenor` command. |
+| GreetStickerPicker | ported | `greet-sticker-picker`. `discord.onRequest` on `POST /channels/:id/greet` swaps `sticker_ids` for the sticker chosen in settings (Wumpus, Nelly, Clyde, Choco, Phibi, two Doggos, from the standard packs; Discord's exact greet list is unverified) or a custom id. Vencord's right-click menu, "normal message" mode and multi-greet are left out: one sticker per greet. |
 | HideAttachments (HideMedia) | needs: ui-patch:hide-message-media | Per-message hover toggle that hides attachments/embeds. The toggle fits `addMessageAction`; hiding already-rendered media in place has no primitive. |
 | IgnoreActivities | needs: native-patch:outgoing-presence | Filters games/activities out of your own presence. Detection and presence send are in the client (gateway op 3, not HTTP). |
-| iLoveSpam | plugin | Gateway `before` on messageCreate/messageUpdate (and `onResponse` on `/channels/:id/messages`) clears the spammer bit (1<<20) in author flags. Check that Phoenix hides "likely spammer" messages first. |
+| iLoveSpam | ported | `i-love-spam`. Clears the SPAMMER bit (1<<20) from `public_flags`/`flags` of every user object in message and member gateway payloads (`before`) and in message history and search replies (`onResponse`). Phoenix does hide likely spammers (`HIDDEN_SPAM_MESSAGE_COUNT` in Discord.exe). Users cached earlier or only seen in READY keep the flag until they arrive again. |
 | ImageFilename | needs: ui-patch:image-tooltip | Hover tooltip with the image file name/URL. |
 | ImageLink | needs: native-patch:hide-embed-link | Keeps the link text visible when a message is only an image link. Check Phoenix hides it at all. |
 | ImageZoom | needs: media-viewer-hook | Lens/scroll zoom in the image viewer. |
@@ -139,7 +139,7 @@ Totals: plugin 15, ported 17, upstream 12, done 1, needs 91, big 6, n/a 25.
 | MentionAvatars | needs: ui-patch:mention-render | Avatars/role icons inside mention pills. |
 | MessageClickActions | needs: message-click-hook | Double-click to edit/reply, Backspace+click to delete. Also needs reply/edit actions callable from plugins. |
 | MessageLatency | upstream | `message-latency` |
-| MessageLinkEmbeds | plugin | Text preview of linked messages via `addMessageAccessory` (async render), reading `stores.sql` first and `discord.get` on `/channels/:c/messages?around=` otherwise. Text only, not a rich embed. |
+| MessageLinkEmbeds | ported | `message-link-embeds`. An async `addMessageAccessory` finds up to 5 message links, reads each linked message from the `messages` cache or fetches it (`GET /channels/:c/messages?around=`, one at a time, misses remembered), and draws muted text: author, channel and server, time, the first lines (a setting) and counts of attachments and embeds. Blacklist/whitelist of server, channel and poster IDs; a clear-cache button. Text only: no rich or AutoMod embed, images, or permission pre-check. |
 | MessageLogger | upstream | `message-logger` |
 | MoreQuickReactions | needs: native-patch:quick-reaction-count | Raises the 3-reaction limit in the message hover bar. |
 | MusicRichPresence | needs: rich-presence-api | Last.fm/ListenBrainz now-playing as activity via `LOCAL_ACTIVITY_UPDATE`. Polling works through `phoenix.fetch`; setting your own activity does not. |
