@@ -61,7 +61,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | in the fork (`guildId` in the member decoration ctx): ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: plugin 14, ported 18, upstream 12, done 1, needs 91, big 6, n/a 25.
+Totals: plugin 13, ported 19, upstream 12, done 1, needs 91, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -86,7 +86,7 @@ Totals: plugin 14, ported 18, upstream 12, done 1, needs 91, big 6, n/a 25.
 | betterUploadButton | needs: ui-patch:upload-button-click | Single click uploads, right click opens the menu. Check first how Phoenix desktop's attach button behaves. |
 | betterYoutubeEmbeds.desktop | n/a | Injects scripts into YouTube iframes (ad filter, UMG-block recovery). Electron frames only. |
 | biggerStreamPreview | needs: context-menu-item, media-viewer-hook | "View Stream Preview" in the stream context menu, opening the `/streams/:key/preview` image large. |
-| blurNsfw | plugin | Gateway hook on MESSAGE_CREATE/UPDATE plus `onResponse` on message history: in NSFW channels (from the `channels` cache) mark attachments as spoilers, so Phoenix's own spoiler blur stands in for the CSS hover blur. Ignore-list as a setting. |
+| blurNsfw | ported | `blur-nsfw`. Gateway `before` on MESSAGE_CREATE/UPDATE and an `onResponse` on message history mark attachments in NSFW channels (or threads of one, from the `channels` cache and channel events) as spoilers: `SPOILER_` name prefix, IS_SPOILER flag, `is_spoiler`. Click-to-reveal instead of hover, no blur amount, embeds (link previews) are not covered. Marked messages stay in Phoenix's cache after the plugin is off. Ignore-list as a setting. |
 | callTimer | needs: voice-api | Shows elapsed time in the voice connection panel. The join time can be tracked from own VOICE_STATE_UPDATE, but there is nowhere to draw it. |
 | characterCounter | needs: composer-text-hook | Live character count with colouring near the limit under the chat input. |
 | clearURLs | upstream | `clear-urls` |
