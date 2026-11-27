@@ -61,7 +61,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | in the fork (`guildId` in the member decoration ctx): ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: plugin 8, ported 24, upstream 12, done 1, needs 91, big 6, n/a 25.
+Totals: plugin 7, ported 25, upstream 12, done 1, needs 91, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -139,7 +139,7 @@ Totals: plugin 8, ported 24, upstream 12, done 1, needs 91, big 6, n/a 25.
 | MentionAvatars | needs: ui-patch:mention-render | Avatars/role icons inside mention pills. |
 | MessageClickActions | needs: message-click-hook | Double-click to edit/reply, Backspace+click to delete. Also needs reply/edit actions callable from plugins. |
 | MessageLatency | upstream | `message-latency` |
-| MessageLinkEmbeds | plugin | Text preview of linked messages via `addMessageAccessory` (async render), reading `stores.sql` first and `discord.get` on `/channels/:c/messages?around=` otherwise. Text only, not a rich embed. |
+| MessageLinkEmbeds | ported | `message-link-embeds`. An async `addMessageAccessory` finds up to 5 message links, reads each linked message from the `messages` cache or fetches it (`GET /channels/:c/messages?around=`, one at a time, misses remembered), and draws muted text: author, channel and server, time, the first lines (a setting) and counts of attachments and embeds. Blacklist/whitelist of server, channel and poster IDs; a clear-cache button. Text only: no rich or AutoMod embed, images, or permission pre-check. |
 | MessageLogger | upstream | `message-logger` |
 | MoreQuickReactions | needs: native-patch:quick-reaction-count | Raises the 3-reaction limit in the message hover bar. |
 | MusicRichPresence | needs: rich-presence-api | Last.fm/ListenBrainz now-playing as activity via `LOCAL_ACTIVITY_UPDATE`. Polling works through `phoenix.fetch`; setting your own activity does not. |
