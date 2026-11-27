@@ -43,13 +43,13 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 
 | Primitive | Plugins |
 |---|---|
-| context-menu-item | 10 (+3): BetterRoleContext, BiggerStreamPreview, CopyUserURLs, PermissionsViewer, PinDMs, ReplaceGoogleSearch, ServerInfo, ReviewDB, ViewIcons, ViewRaw (non-message); optional GreetStickerPicker, NewGuildSettings, CopyEmojiMarkdown |
+| context-menu-item | 10 (+3): BetterRoleContext, BiggerStreamPreview, CopyUserURLs, PermissionsViewer, PinDMs, ReplaceGoogleSearch, ServerInfo, ReviewDB, ViewIcons, ViewRaw (non-message); optional GreetStickerPicker, NewGuildSettings (ported with it), CopyEmojiMarkdown |
 | composer-button | 5 (+1): AddAttachments, PreviewMessage, SendTimestamps (date picker), SilentMessageToggle, VoiceMessages; optional Translate |
 | composer-text-hook | 4: CharacterCounter, GifPaste, PreviewMessage, QuickMention |
 | media-viewer-hook | 4: BiggerStreamPreview, ImageZoom, PictureInPicture, ViewIcons |
-| open-external | 4: OpenInApp, ReplaceGoogleSearch, ReverseImageSearch, VoiceDownload |
-| profile-section | 3 (+1): MutualGroupDMs, ReviewDB, ShowConnections; optional UserVoiceShow |
-| header-decoration-text | in the fork (`spans` on header decorations): ShowMeYourName ported; ShowTimeoutDuration, UserMessagesPronouns open |
+| open-external | 4: OpenInApp, ReplaceGoogleSearch, ReverseImageSearch, VoiceDownload (ported copying the link) |
+| profile-section | 3 (+1): MutualGroupDMs, ReviewDB, ShowConnections; optional UserVoiceShow (ported without it) |
+| header-decoration-text | in the fork (`spans` on header decorations): ShowMeYourName, ShowTimeoutDuration, UserMessagesPronouns ported |
 | slash-commands (desktop) | 3 (+1): CustomCommands, petpet, SpotifyShareCommands; FriendInvites' Vencord form |
 | server-rail-button | 2: ReadAllNotificationsButton, ServerListIndicators |
 | emoji-autocomplete-hook | 2: FavoriteEmojiFirst, NoServerEmojis |
@@ -61,7 +61,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | in the fork (`guildId` in the member decoration ctx): ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: plugin 7, ported 25, upstream 12, done 1, needs 91, big 6, n/a 25.
+Totals: ported 31, upstream 12, done 1, needs 92, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -145,7 +145,7 @@ Totals: plugin 7, ported 25, upstream 12, done 1, needs 91, big 6, n/a 25.
 | MusicRichPresence | needs: rich-presence-api | Last.fm/ListenBrainz now-playing as activity via `LOCAL_ACTIVITY_UPDATE`. Polling works through `phoenix.fetch`; setting your own activity does not. |
 | MutedServersActivityBadge | needs: native-patch:guild-activity-badge | Shows the voice/activity badge on muted servers. |
 | MutualGroupDMs | needs: profile-section | Mutual group DMs in profiles. Data is in the `channels` cache (type 3 recipients) via `stores.sql`. |
-| NewGuildSettings | plugin | On joining a guild (gateway `after` on guildCreate for an unseen id, or `onResponse` on `POST /invites/:code`), `discord.patch` `/users/@me/guilds/:id/settings` with the configured mute/suppress options. Vencord's guild context-menu entry would need context-menu-item. |
+| NewGuildSettings | ported | `new-guild-settings`. `PATCH /users/@me/guilds/:id/settings` with Vencord's options after Phoenix's own joins: `onResponse` on `POST /invites/:code` (guild invites; `new_member`, or the `guilds` cache's `joined_at_ms` when it is missing), on non-lurker `PUT /guilds/:id/members/@me`, and GUILD_JOIN_REQUEST_UPDATE approvals. A GUILD_CREATE alone never counts. At most once an hour per server. "Apply NewGuildSettings" in the guild menu, confirmed with `choose`. Lost: "Show all channels". Untested: owner-only, it changes real settings. |
 | NoBlockedMessages | ported | `no-blocked-messages`. Gateway `before` drops MESSAGE_CREATE/UPDATE from blocked users (blocks from the `relationships` cache, ignores from `GET /users/@me/relationships` and READY). History filtering through `onResponse` is opt-in, since a short page may stop Phoenix loading older messages. Phoenix still shows its own collapsed bar for blocked messages already in history. |
 | NoDevtoolsWarning | n/a | Electron DevTools "HOLD UP" banner. |
 | NoF1 | needs: native-patch:keybinds | Removes the F1 help keybind. Check whether Desktop Phoenix binds F1 at all; n/a if not. |
@@ -164,8 +164,8 @@ Totals: plugin 7, ported 25, upstream 12, done 1, needs 91, big 6, n/a 25.
 | oneko | n/a | Evals a DOM script that draws a cat chasing the cursor. Would need an overlay-sprite primitive, which is not worth it for a toy. |
 | OnePingPerDM | ported | `one-ping-per-dm`. Gateway `before` on DM/GDM `messageCreate` sets SUPPRESS_NOTIFICATIONS (1<<12) while the DM is already unread, from `read_states` at load and in memory after, cleared by acks and your own messages. Whether Phoenix honors the flag on incoming messages is unverified, and the flag stays in its cache. |
 | OpenInApp | needs: link-open-hook, open-external | Rewrites Spotify/Steam/Epic/Tidal/Apple Music links (and connected-account clicks) to app protocols. Needs a link-click intercept plus an `openExternal` that the plugin API lacks. |
-| OverrideForumDefaults | plugin? | Overrides the client fallback forum layout/sort. Try a gateway rewrite of `default_forum_layout`/`default_sort_order` on channel payloads when they are unset. Check that Phoenix has gallery layout, and that the channels don't arrive only in READY. Fallback is native-patch:forum-defaults. |
-| PauseInvitesForever | plugin | Adds "pause indefinitely" (`PATCH /guilds/:id` features += `INVITES_DISABLED`). Port it as a settings-page button that uses `choose` to pick among the cached guilds you can manage. Account-mutating, so don't test it on real guilds. The inline link in Discord's invite sheet would need ui-patch:invite-pause-sheet. |
+| OverrideForumDefaults | needs: native-patch:forum-defaults | Skipped after a close read. Phoenix has the list/gallery layouts and both sort orders (strings in `Discord.exe`), but a gateway rewrite is not a stand-in: Phoenix serves channels from its `channels` cache, so only channels re-sent in READY/GUILD_CREATE/CHANNEL_UPDATE would change; the rewritten defaults persist in that cache after the plugin is off; and a moderator saving the forum's settings in Phoenix could send the fake default to Discord. Vencord changes only the client's fallback. |
+| PauseInvitesForever | ported | `pause-invites-forever`. "Pause Invites Forever" in the guild context menu, visible where the cache (owner, roles, `meta` `my_members`) gives you owner, Administrator or Manage Server (Vencord checks Manage Roles) and INVITES_DISABLED is off. Confirmed with `choose`, then a fresh `GET /guilds/:id` and `PATCH /guilds/:id` with features + INVITES_DISABLED. The link in Discord's invite sheet would need ui-patch:invite-pause-sheet. Untested: owner-only, on a throwaway server. |
 | PermissionFreeWill | needs: native-patch:permission-lockout-checks | Skips client-side lockout and onboarding-threshold checks in the channel permission editor. Check first whether Phoenix even has those checks. |
 | PermissionsViewer | ported | `permissions-viewer`. "View Permissions" in the user (in a server), channel and guild menus opens an `openPage`: a member's server permissions with the roles granting each, a channel's overwrites plus your own permissions there, and every role's permissions. Computed from the cached roles, members and `channel_overwrites` (a member not cached is fetched with GET). Not modelled: timeouts, implicit denials after a missing View Channel or Send Messages, thread inheritance. The profile role-list button needs user-popout-element. |
 | petpet | needs: slash-commands, image-codec, message-upload | `/petpet` renders a headpat GIF from an image, URL or avatar. Needs commands (a desktop no-op), image decode and GIF encode in QuickJS (Vencord uses canvas), and an attachment upload. |
@@ -195,7 +195,7 @@ Totals: plugin 7, ported 25, upstream 12, done 1, needs 91, big 6, n/a 25.
 | ShowHiddenChannels | big | ~25 patches: fake-permission channel list, locked-channel screen, voice/stage views, unread store. Interim idea from PORTS.md (a page listing hidden channels) still stands |
 | ShowHiddenThings | needs: native-patch:permission-checks | Three permission checks forced true (timeout icon in chat, invites-paused tooltip, mod view menu item) |
 | ShowMeYourName | ported (v2) | Header decoration text, no payload rewriting |
-| ShowTimeoutDuration | plugin (header-decoration-text in the fork) | Countdown next to the timeout icon; `communication_disabled_until` comes from member payloads/cache |
+| ShowTimeoutDuration | ported | `show-timeout-duration`. Red header decoration text ("12m 5s timeout remaining") after the author, from `communication_disabled_until` in the `members` cache and member gateway events. The header has no guild, so the server is the one open per Phoenix's `meta.selected` (none in DMs, any running timeout when unknown). No timers in QuickJS: the countdown moves on gateway events and header draws, at most once a second. Shown to everyone, not only moderators; no tooltip mode. |
 | SilentMessageToggle | ported | `silent-message-toggle`. A composer button toggles SUPPRESS_NOTIFICATIONS (1<<12) on the next message POST through `discord.onRequest`, instead of Vencord's `@silent ` prefix. Keeps "auto-disable after send" and "persist across channels"; without the latter the toggle belongs to the channel it was turned on in. Label-only on desktop (tint marks on). A multipart POST (files in the same request) goes out unflagged. |
 | SilentTyping | upstream | `silent-typing`. No primitive needed (drops POST `/typing` via `onRequest`) |
 | SortFriendRequests | needs: ui-patch:friends-list | Sort pending requests by `since` and show the date; `since` is in the relationships payload |
@@ -214,8 +214,8 @@ Totals: plugin 7, ported 25, upstream 12, done 1, needs 91, big 6, n/a 25.
 | Unindent | ported | `unindent`. `messages.onSend` and the edit PATCH for what you send; gateway `before` on MESSAGE_CREATE/UPDATE and an `onResponse` on message history for what you read (one switch). |
 | UnlockedAvatarZoom | needs: native-patch:avatar-crop-zoom | Raise the avatar crop slider max |
 | UnsuppressEmbeds | ported | `unsuppress-embeds`. "Unsuppress embeds" and "Suppress embeds" message actions PATCH the message `flags`. No embed-permission pre-check: Discord answers 403 and a toast shows it. |
-| UserMessagesPronouns | plugin (header-decoration-text in the fork) | Pronouns next to author name; pronouns from `/users/:id/profile` |
-| UserVoiceShow | plugin | Voice icon via `addMessageHeaderDecoration` (icons) and `addMemberDecoration`, voice states tracked from `VOICE_STATE_UPDATE`/guild payloads. Profile placement needs profile-section, click-to-join needs voice-api |
+| UserMessagesPronouns | ported | `user-messages-pronouns`. Muted "• pronouns" header decoration text after the author. Read from storage, then Phoenix's cached profiles (`meta` `domain.profiles`), then Phoenix's own `/users/:id/profile` replies (`onResponse`), then a slow queue of the plugin's own GETs (one at a time, 3 s apart, 60 an hour, pause on 429; a setting turns it off). Kept a day in storage, empty answers too. Global pronouns only: the header has no guild, so server pronouns are not used. No tooltip; bots and system users are skipped. |
+| UserVoiceShow | ported | `user-voice-show`. Vencord's speaker, muted and deafened icons as member and header decorations (each a setting). Phoenix caches no voice states, so they are tracked in memory from READY, GUILD_CREATE/INITIAL_GUILD, VOICE_STATE_UPDATE and CALL_CREATE/DELETE; after a plugin reload only later changes show. Lost: the profile placement (profile-section), the channel tooltip, click to open/join (voice-api, navigate), and the locked icon and hiding for channels you cannot see. |
 | USRBG | needs: native-patch:banner-url | Third-party banner URLs into profiles and voice tiles; Phoenix builds banner URLs from hashes, so payload rewrite cannot point elsewhere |
 | ValidReply | needs: native-patch:reply-fetch | Fetch "could not be loaded" replies on hover. Check first whether Phoenix already fetches them |
 | ValidUser | needs: native-patch:mention-user-fetch | Resolve @unknown-user mentions by fetching the user. Check first whether Phoenix already does |
@@ -224,7 +224,7 @@ Totals: plugin 7, ported 25, upstream 12, done 1, needs 91, big 6, n/a 25.
 | VencordToolbox | n/a | Vencord quick-actions titlebar button (plumbing); would be chat-header-button if wanted |
 | ViewIcons | ported (lite) | `view-icons-lite`. "Copy Avatar URL" in the user menu (avatar, server avatar and banner, decoration, picked with `choose`) and "Copy Icon URL" in the guild menu (icon, banner, splash), at a set size (4096 by default) and format. Needs media-viewer-hook to open them like Vencord; user banners (profile fetch), group DM icons and clickable profile avatars are left out. |
 | ViewRaw | upstream | `view-raw` (message action + openPage). Non-message targets need context-menu-item |
-| VoiceDownload | plugin | `addMessageAction` on voice messages (flag 1<<13) copying the attachment URL; an inline button on the player would need ui-patch:voice-message-player, and opening it directly an open-url primitive |
+| VoiceDownload | ported | `voice-download`. "Copy Voice Message Link" in the message menu of voice messages (flag 1<<13), re-signing an expired link through `/attachments/refresh-urls` first. Lost: the button on the player (ui-patch:voice-message-player) and opening the file in the browser (open-external). |
 | VoiceMessages | needs: audio-recording, composer-button | Record and send voice messages; upload + POST with waveform is doable via `discord.request` |
 | VolumeBooster | needs: native-patch:per-user-volume-cap | Raise user/stream volume slider max |
 | WebContextMenus | n/a | Web-only context menus |
