@@ -131,7 +131,7 @@ function viewers(guild: Guild, channel: Channel): { roles: Role[]; members: stri
 }
 
 async function loadGuild(guildId: string): Promise<Guild | null> {
-  const rows = await phoenix.stores.sql<{ v: string }>(`SELECT v FROM guilds WHERE k = ?`, pad(guildId));
+  const rows = await phoenix.stores.sql<{ v: string }>(`SELECT CAST(v AS TEXT) AS v FROM guilds WHERE k = ?`, pad(guildId));
   if (!rows[0]) return null;
   const raw = JSON.parse(rows[0].v) as {
     properties?: { name?: string; owner_id?: string };
@@ -152,7 +152,7 @@ async function loadGuild(guildId: string): Promise<Guild | null> {
 
 async function loadChannels(guildId: string): Promise<Channel[]> {
   const rows = await phoenix.stores.sql<{ v: string; o: string | null; topic: string | null }>(
-    `SELECT c.v AS v, o.v AS o, t.v AS topic
+    `SELECT CAST(c.v AS TEXT) AS v, CAST(o.v AS TEXT) AS o, CAST(t.v AS TEXT) AS topic
        FROM channels c
        LEFT JOIN channel_overwrites o ON o.k = c.k
        LEFT JOIN channel_topics t ON t.k = c.k

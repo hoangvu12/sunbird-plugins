@@ -182,7 +182,7 @@ interface Guild {
 }
 
 async function loadGuild(guildId: string): Promise<Guild | null> {
-  const rows = await phoenix.stores.sql<{ v: string }>(`SELECT v FROM guilds WHERE k = ?`, pad(guildId));
+  const rows = await phoenix.stores.sql<{ v: string }>(`SELECT CAST(v AS TEXT) AS v FROM guilds WHERE k = ?`, pad(guildId));
   if (!rows[0]) return null;
   const raw = JSON.parse(rows[0].v) as {
     properties?: { name?: string; owner_id?: string };
@@ -265,7 +265,7 @@ function overwriteLines(overwrite: Overwrite): string {
 
 async function showChannel(channelId: string) {
   const rows = await phoenix.stores.sql<{ k: string; name: string | null; o: string | null }>(
-    `SELECT c.k AS k, json_extract(c.v, '$.name') AS name, o.v AS o
+    `SELECT c.k AS k, json_extract(c.v, '$.name') AS name, CAST(o.v AS TEXT) AS o
        FROM channels c LEFT JOIN channel_overwrites o ON o.k = c.k
       WHERE substr(c.k, 22) = ?`,
     pad(channelId),

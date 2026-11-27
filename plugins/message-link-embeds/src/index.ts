@@ -132,14 +132,14 @@ const cache = new Map<string, Cached>();
 const places = new Map<string, string>();
 
 async function cachedMessage(channelId: string, messageId: string): Promise<Phoenix.Message | null> {
-  const [row] = await phoenix.stores.sql<{ v: string }>(`SELECT v FROM messages WHERE k = ?`, `${pad(channelId)}:${pad(messageId)}`);
+  const [row] = await phoenix.stores.sql<{ v: string }>(`SELECT CAST(v AS TEXT) AS v FROM messages WHERE k = ?`, `${pad(channelId)}:${pad(messageId)}`);
   return row ? (JSON.parse(row.v) as Phoenix.Message) : null;
 }
 
 /// The message with `id` anywhere in Phoenix's cache, for the message an accessory belongs to.
 async function messageById(id: string): Promise<Phoenix.Message | null> {
   const [row] = await phoenix.stores.sql<{ v: string }>(
-    `SELECT v FROM messages WHERE k = (SELECT k FROM messages WHERE k LIKE ? LIMIT 1)`,
+    `SELECT CAST(v AS TEXT) AS v FROM messages WHERE k = (SELECT k FROM messages WHERE k LIKE ? LIMIT 1)`,
     `%:${pad(id)}`,
   );
   return row ? (JSON.parse(row.v) as Phoenix.Message) : null;

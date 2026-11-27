@@ -120,7 +120,7 @@ function cdn(kind: "icons" | "banners", guildId: string, hash: string | null | u
 }
 
 async function gather(guildId: string): Promise<Info | null> {
-  const rows = await phoenix.stores.sql<{ v: string }>(`SELECT v FROM guilds WHERE k = ?`, pad(guildId));
+  const rows = await phoenix.stores.sql<{ v: string }>(`SELECT CAST(v AS TEXT) AS v FROM guilds WHERE k = ?`, pad(guildId));
   if (!rows[0]) return null;
   const guild = JSON.parse(rows[0].v) as Guild;
   const ownerId = guild.properties?.owner_id;
@@ -141,7 +141,7 @@ async function gather(guildId: string): Promise<Info | null> {
 }
 
 async function lookupUser(id: string): Promise<User | null> {
-  const rows = await phoenix.stores.sql<{ v: string }>(`SELECT v FROM users WHERE k = ?`, pad(id));
+  const rows = await phoenix.stores.sql<{ v: string }>(`SELECT CAST(v AS TEXT) AS v FROM users WHERE k = ?`, pad(id));
   if (rows[0]) return JSON.parse(rows[0].v) as User;
   const res = await phoenix.discord.get(`/users/${id}`).catch(() => null);
   return res?.ok ? res.json<User>() : null;

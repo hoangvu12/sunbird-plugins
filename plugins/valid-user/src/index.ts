@@ -132,7 +132,7 @@ async function fromPhoenix(ids: string[]) {
   if (!fresh.length) return;
   for (const id of fresh) checked.add(id);
   const rows = await phoenix.stores.sql<{ v: string }>(
-    `SELECT v FROM users WHERE k IN (${fresh.map(() => "?").join(", ")})`,
+    `SELECT CAST(v AS TEXT) AS v FROM users WHERE k IN (${fresh.map(() => "?").join(", ")})`,
     ...fresh.map((id) => id.padStart(20, "0")),
   );
   for (const row of rows) {
