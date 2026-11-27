@@ -61,7 +61,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | in the fork (`guildId` in the member decoration ctx): ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: plugin 10, ported 22, upstream 12, done 1, needs 91, big 6, n/a 25.
+Totals: plugin 9, ported 23, upstream 12, done 1, needs 91, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -123,7 +123,7 @@ Totals: plugin 10, ported 22, upstream 12, done 1, needs 91, big 6, n/a 25.
 | GameActivityToggle | needs: user-panel-button | Button by mic/deafen toggling `show_current_game` (settings proto). A settings-page switch works today but misses the point; Phoenix may already have this in Activity Privacy. |
 | GifPaste | needs: ui-patch:gif-picker-select, composer-text-hook | Picking a GIF inserts its URL into the composer instead of sending. |
 | GifProviderSwitcher | ported | `gif-provider-switcher`. `onResponse` on `/gifs/search`, `/gifs/suggest`, `/gifs/trending` (categories), `/gifs/trending-gifs` and `/gifs/trending-search` (all present in Discord.exe) answers with Tenor or Giphy results via `phoenix.fetch`, matching `media_format`; Tenor shares are registered on `POST /gifs/select`. Provider picked in settings, not in the picker. One page of 50 per search, as reply hooks time out after 4 s. No `/tenor` command. |
-| GreetStickerPicker | plugin | Choose the greet sticker: settings select of the Wumpus greet stickers, `discord.onRequest` rewrites `sticker_ids` on `POST /channels/:id/greet`. Vencord's right-click menu on the wave button would need context-menu-item. |
+| GreetStickerPicker | ported | `greet-sticker-picker`. `discord.onRequest` on `POST /channels/:id/greet` swaps `sticker_ids` for the sticker chosen in settings (Wumpus, Nelly, Clyde, Choco, Phibi, two Doggos, from the standard packs; Discord's exact greet list is unverified) or a custom id. Vencord's right-click menu, "normal message" mode and multi-greet are left out: one sticker per greet. |
 | HideAttachments (HideMedia) | needs: ui-patch:hide-message-media | Per-message hover toggle that hides attachments/embeds. The toggle fits `addMessageAction`; hiding already-rendered media in place has no primitive. |
 | IgnoreActivities | needs: native-patch:outgoing-presence | Filters games/activities out of your own presence. Detection and presence send are in the client (gateway op 3, not HTTP). |
 | iLoveSpam | plugin | Gateway `before` on messageCreate/messageUpdate (and `onResponse` on `/channels/:id/messages`) clears the spammer bit (1<<20) in author flags. Check that Phoenix hides "likely spammer" messages first. |
