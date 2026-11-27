@@ -61,7 +61,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | in the fork (`guildId` in the member decoration ctx): ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: plugin 12, ported 20, upstream 12, done 1, needs 91, big 6, n/a 25.
+Totals: plugin 11, ported 21, upstream 12, done 1, needs 91, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -112,7 +112,7 @@ Totals: plugin 12, ported 20, upstream 12, done 1, needs 91, big 6, n/a 25.
 | expressionManager | big | Clone, edit and delete emoji/stickers from picker context menus, plus copy/save sticker links and remove-from-recents. Needs context menus on picker items, upload flows and permission checks. |
 | F8Break | n/a | Hits `debugger` on F8 in the web DevTools. Phoenix has no JS DevTools; the debug shell and `phoenix.native.hook` cover debugging. |
 | FakeNitro | upstream | `fakenitro` |
-| FakeProfileThemes | plugin | Decode 3y3-encoded colors from the bio in `discord.onResponse` on `/users/:id/profile` and set `user_profile.theme_colors`; a settings page builds the encoded string and copies it. Check that Desktop Phoenix draws theme colors (upstream `no-profile-themes` suggests it does). |
+| FakeProfileThemes | ported | `fake-profile-themes`. `onResponse` on `GET /users/:id/profile` decodes 3y3 colors from `user_profile.bio` and `guild_member_profile.bio` into `theme_colors` (Nitro colors first, a setting). Settings take two hex colors and a "Copy 3y3" button; no color picker or live preview. Unverified that Phoenix draws theme colors on profiles without Nitro. |
 | FavoriteEmojiFirst | needs: native-patch:emoji-autocomplete-order | Re-sorts the `:` emoji autocomplete so favorites come first. Autocomplete ordering lives in the client. |
 | FixCodeblockGap | n/a | Fixes a regex in Discord web's markdown parser that keeps a blank line after code blocks. Phoenix has its own parser; check whether the gap exists before doing anything. |
 | FixImagesQuality | needs: native-patch:image-src | Rewrites attachment image src to full resolution / original. Phoenix builds media-proxy URLs itself; rewriting `proxy_url` in gateway payloads is worth one try but probably not honored. |
