@@ -20,7 +20,7 @@ on a runtime primitive in the fork,
 | ReadAllNotificationsButton | done (v1) | `read-all`. Button lives on its settings page; needs: server rail element for Vencord's placement under the Home button. Untested end to end (acks real channels). |
 | ShowMeYourName | ported (v2) | `show-me-your-name`. The username as muted header decoration text after the name Phoenix draws, compared with the server nickname from the `members` cache (by the header's `guildId`), else the display name; no payload rewriting. Phoenix's name cannot be replaced, so the modes only choose what follows it. Needs the fork's header-decoration-text and header `guildId`. Friend nicknames are not read. |
 | ForceOwnerCrown | ported | `force-owner-crown`. A crown member decoration for `guilds.v.properties.owner_id`, using the fork's `guildId` in the member decoration ctx. |
-| AlwaysTrust | needs: native patch of the link/file warning decision | |
+| AlwaysTrust | ported | `always-trust`. Two switches enabling the fork's `phoenix.tweaks.alwaysTrust`, which answers the link classifier's `is_trusted_domain` (no "Leaving Discord") and `suspicious_download` (no "Potential Dangerous Download") in libdiscord `markup`. App links (non-HTTP schemes) and known abusive domains still warn. |
 | DisableCallIdle | needs: native patch of the voice idle timeout | |
 | GameActivityToggle | needs: desktop header/panel button | Phoenix may already have the toggle in Activity Privacy |
 | OnePingPerDM | ported | `one-ping-per-dm`. Gateway `before` on DM/GDM `messageCreate` sets SUPPRESS_NOTIFICATIONS (1<<12) while the DM is already unread, from `read_states` at load and in memory after, cleared by acks and your own messages. Whether Phoenix honors the flag on incoming messages is unverified, and the flag stays in its cache. |
@@ -72,7 +72,7 @@ Totals: ported 32, upstream 12, done 1, needs 91, big 6, n/a 25.
 | addAttachments | needs: composer-button, file-picker | Adds an attach button to the composer while editing a message. No file picker on desktop, and composer buttons are a no-op there. |
 | alwaysAnimate | needs: native-patch:can-animate | Forces `canAnimate`/`animate` true for avatars, emoji, banners, role gradients and status emoji. Check first whether Phoenix has an "animate always" setting. |
 | alwaysExpandRoles | needs: ui-patch:profile-roles-expand | Defaults the profile popout's role list to expanded. |
-| alwaysTrust | needs: native-patch:link-trust | Skips the untrusted-domain and dangerous-download warnings, which are local decisions (MaskedLinkStore, file extension list). |
+| alwaysTrust | ported | `always-trust`, on the fork's `phoenix.tweaks.alwaysTrust`, which answers Phoenix's trusted-domain and suspicious-download checks. |
 | anonymiseFileNames | ported | `anonymise-file-names`. `discord.onRequest` renames every attachment in the message POST (random, consistent or timestamp, keeping `SPOILER_`). The per-file toggle is an on/off switch. A multipart message POST is left alone, and the staging upload keeps the original name. |
 | arRPC.web | n/a | Bridges an arRPC server to Discord Web's LOCAL_ACTIVITY_UPDATE. Web only. |
 | autoDndWhilePlaying.discordDesktop | needs: running-games-event | Switches status to DND while a game runs. Setting status works today (`PATCH` settings-proto), but plugins get no running-games signal. |
