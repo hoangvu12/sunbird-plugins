@@ -43,7 +43,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 
 | Primitive | Plugins |
 |---|---|
-| context-menu-item | 10 (+3): BetterRoleContext, BiggerStreamPreview, CopyUserURLs, PermissionsViewer, PinDMs, ReplaceGoogleSearch, ServerInfo, ReviewDB, ViewIcons, ViewRaw (non-message); optional GreetStickerPicker, NewGuildSettings, CopyEmojiMarkdown |
+| context-menu-item | 10 (+3): BetterRoleContext, BiggerStreamPreview, CopyUserURLs, PermissionsViewer, PinDMs, ReplaceGoogleSearch, ServerInfo, ReviewDB, ViewIcons, ViewRaw (non-message); optional GreetStickerPicker, NewGuildSettings (ported with it), CopyEmojiMarkdown |
 | composer-button | 5 (+1): AddAttachments, PreviewMessage, SendTimestamps (date picker), SilentMessageToggle, VoiceMessages; optional Translate |
 | composer-text-hook | 4: CharacterCounter, GifPaste, PreviewMessage, QuickMention |
 | media-viewer-hook | 4: BiggerStreamPreview, ImageZoom, PictureInPicture, ViewIcons |
@@ -61,7 +61,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | in the fork (`guildId` in the member decoration ctx): ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: plugin 11, ported 21, upstream 12, done 1, needs 91, big 6, n/a 25.
+Totals: plugin 10, ported 22, upstream 12, done 1, needs 91, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -145,7 +145,7 @@ Totals: plugin 11, ported 21, upstream 12, done 1, needs 91, big 6, n/a 25.
 | MusicRichPresence | needs: rich-presence-api | Last.fm/ListenBrainz now-playing as activity via `LOCAL_ACTIVITY_UPDATE`. Polling works through `phoenix.fetch`; setting your own activity does not. |
 | MutedServersActivityBadge | needs: native-patch:guild-activity-badge | Shows the voice/activity badge on muted servers. |
 | MutualGroupDMs | needs: profile-section | Mutual group DMs in profiles. Data is in the `channels` cache (type 3 recipients) via `stores.sql`. |
-| NewGuildSettings | plugin | On joining a guild (gateway `after` on guildCreate for an unseen id, or `onResponse` on `POST /invites/:code`), `discord.patch` `/users/@me/guilds/:id/settings` with the configured mute/suppress options. Vencord's guild context-menu entry would need context-menu-item. |
+| NewGuildSettings | ported | `new-guild-settings`. `PATCH /users/@me/guilds/:id/settings` with Vencord's options after Phoenix's own joins: `onResponse` on `POST /invites/:code` (guild invites; `new_member`, or the `guilds` cache's `joined_at_ms` when it is missing), on non-lurker `PUT /guilds/:id/members/@me`, and GUILD_JOIN_REQUEST_UPDATE approvals. A GUILD_CREATE alone never counts. At most once an hour per server. "Apply NewGuildSettings" in the guild menu, confirmed with `choose`. Lost: "Show all channels". Untested: owner-only, it changes real settings. |
 | NoBlockedMessages | ported | `no-blocked-messages`. Gateway `before` drops MESSAGE_CREATE/UPDATE from blocked users (blocks from the `relationships` cache, ignores from `GET /users/@me/relationships` and READY). History filtering through `onResponse` is opt-in, since a short page may stop Phoenix loading older messages. Phoenix still shows its own collapsed bar for blocked messages already in history. |
 | NoDevtoolsWarning | n/a | Electron DevTools "HOLD UP" banner. |
 | NoF1 | needs: native-patch:keybinds | Removes the F1 help keybind. Check whether Desktop Phoenix binds F1 at all; n/a if not. |
