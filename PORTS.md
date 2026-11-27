@@ -61,7 +61,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | in the fork (`guildId` in the member decoration ctx): ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: plugin 15, ported 17, upstream 12, done 1, needs 91, big 6, n/a 25.
+Totals: plugin 14, ported 18, upstream 12, done 1, needs 91, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -81,7 +81,7 @@ Totals: plugin 15, ported 17, upstream 12, done 1, needs 91, big 6, n/a 25.
 | betterRoleContext | ported | `better-role-context`. "Copy Role Color" (primary color for gradient roles) and "Copy Role Icon URL" (or the role's unicode emoji) in the role context menu, roles looked up across the `guilds` cache. No image viewer, so the icon URL is copied. Edit Role and View Role Members are left out. |
 | betterRoleDot | needs: ui-patch:role-dot | With the "role dot" accessibility mode, shows both the dot and colored names, and copies the color on click. |
 | betterSearch | needs: native-patch:search-filters | Adds hidden search filters (author type, has:, etc.) to the search box parser and autocomplete. An interim could rewrite leftover tokens in `GET .../messages/search` via `onRequest`, if Phoenix passes them through as `content`. |
-| betterSessions | plugin | Partial: poll `GET /auth/sessions` and `notify` on new ones; an `openPage` listing sessions with exact timestamps and custom names in `storage`. Names inside Discord's own Devices page would need a ui-patch. |
+| betterSessions | ported | `better-sessions`. A Sessions page (settings button, `openPage`) with exact last-used times and a key per session; custom names as `key = name` lines in a text setting; `ui.notify` on sessions not seen before, checked at load and, when on, at most every N minutes on gateway traffic (plugins have no timers). An `onResponse` on `GET /auth/sessions` puts the name and exact time into the location line of Discord's own Devices page, if Phoenix loads it through the hooked transport. No platform icons or NEW badge in that page. |
 | betterSettings | n/a | Settings-menu crossfade, preload and cog context menu in the web UI. |
 | betterUploadButton | needs: ui-patch:upload-button-click | Single click uploads, right click opens the menu. Check first how Phoenix desktop's attach button behaves. |
 | betterYoutubeEmbeds.desktop | n/a | Injects scripts into YouTube iframes (ad filter, UMG-block recovery). Electron frames only. |
