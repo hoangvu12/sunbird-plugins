@@ -48,7 +48,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | composer-text-hook | 4: CharacterCounter, GifPaste, PreviewMessage, QuickMention |
 | media-viewer-hook | 4: BiggerStreamPreview, ImageZoom, PictureInPicture, ViewIcons |
 | open-external | 4: OpenInApp, ReplaceGoogleSearch, ReverseImageSearch, VoiceDownload |
-| profile-section | 3 (+1): MutualGroupDMs, ReviewDB, ShowConnections; optional UserVoiceShow |
+| profile-section | 3 (+1): MutualGroupDMs, ReviewDB, ShowConnections; optional UserVoiceShow (ported without it) |
 | header-decoration-text | in the fork (`spans` on header decorations): ShowMeYourName, ShowTimeoutDuration, UserMessagesPronouns ported |
 | slash-commands (desktop) | 3 (+1): CustomCommands, petpet, SpotifyShareCommands; FriendInvites' Vencord form |
 | server-rail-button | 2: ReadAllNotificationsButton, ServerListIndicators |
@@ -61,7 +61,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | in the fork (`guildId` in the member decoration ctx): ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: plugin 13, ported 19, upstream 12, done 1, needs 91, big 6, n/a 25.
+Totals: plugin 12, ported 20, upstream 12, done 1, needs 91, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -215,7 +215,7 @@ Totals: plugin 13, ported 19, upstream 12, done 1, needs 91, big 6, n/a 25.
 | UnlockedAvatarZoom | needs: native-patch:avatar-crop-zoom | Raise the avatar crop slider max |
 | UnsuppressEmbeds | ported | `unsuppress-embeds`. "Unsuppress embeds" and "Suppress embeds" message actions PATCH the message `flags`. No embed-permission pre-check: Discord answers 403 and a toast shows it. |
 | UserMessagesPronouns | ported | `user-messages-pronouns`. Muted "• pronouns" header decoration text after the author. Read from storage, then Phoenix's cached profiles (`meta` `domain.profiles`), then Phoenix's own `/users/:id/profile` replies (`onResponse`), then a slow queue of the plugin's own GETs (one at a time, 3 s apart, 60 an hour, pause on 429; a setting turns it off). Kept a day in storage, empty answers too. Global pronouns only: the header has no guild, so server pronouns are not used. No tooltip; bots and system users are skipped. |
-| UserVoiceShow | plugin | Voice icon via `addMessageHeaderDecoration` (icons) and `addMemberDecoration`, voice states tracked from `VOICE_STATE_UPDATE`/guild payloads. Profile placement needs profile-section, click-to-join needs voice-api |
+| UserVoiceShow | ported | `user-voice-show`. Vencord's speaker, muted and deafened icons as member and header decorations (each a setting). Phoenix caches no voice states, so they are tracked in memory from READY, GUILD_CREATE/INITIAL_GUILD, VOICE_STATE_UPDATE and CALL_CREATE/DELETE; after a plugin reload only later changes show. Lost: the profile placement (profile-section), the channel tooltip, click to open/join (voice-api, navigate), and the locked icon and hiding for channels you cannot see. |
 | USRBG | needs: native-patch:banner-url | Third-party banner URLs into profiles and voice tiles; Phoenix builds banner URLs from hashes, so payload rewrite cannot point elsewhere |
 | ValidReply | needs: native-patch:reply-fetch | Fetch "could not be loaded" replies on hover. Check first whether Phoenix already fetches them |
 | ValidUser | needs: native-patch:mention-user-fetch | Resolve @unknown-user mentions by fetching the user. Check first whether Phoenix already does |
