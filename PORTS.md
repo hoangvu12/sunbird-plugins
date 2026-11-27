@@ -22,11 +22,11 @@ on a runtime primitive in the fork,
 | ForceOwnerCrown | ported | `force-owner-crown`. A crown member decoration for `guilds.v.properties.owner_id`, using the fork's `guildId` in the member decoration ctx. |
 | AlwaysTrust | needs: native patch of the link/file warning decision | |
 | DisableCallIdle | needs: native patch of the voice idle timeout | |
-| GameActivityToggle | needs: desktop header/panel button | Phoenix may already have the toggle in Activity Privacy |
+| GameActivityToggle | ported | `game-activity-toggle`, on the fork's `addUserPanelButton` |
 | OnePingPerDM | ported | `one-ping-per-dm`. Gateway `before` on DM/GDM `messageCreate` sets SUPPRESS_NOTIFICATIONS (1<<12) while the DM is already unread, from `read_states` at load and in memory after, cleared by acks and your own messages. Whether Phoenix honors the flag on incoming messages is unverified, and the flag stays in its cache. |
 | FavoriteEmojiFirst | needs: emoji-autocomplete-hook | Same hook as NoServerEmojis |
 | DontRoundMyTimestamps | needs: timestamp formatter patch | |
-| FullSearchContext | needs: context menu on search results | `context_menu.rs` exists |
+| FullSearchContext | ported | No plugin: the fork adds `addMessageAction` items to the search result menu |
 | VolumeBooster | needs: per-user volume cap patch | |
 | ValidUser / ValidReply | check first | Phoenix may already fetch unknown mentions and replies |
 | ShowHiddenChannels | big | Interim idea: a page listing hidden channels from the cache, if Phoenix keeps them |
@@ -57,11 +57,12 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | rich-presence-api | 2: CustomRPC, MusicRichPresence |
 | navigate | 2: JumpToTop, KeepCurrentChannel |
 | voice-api | 1 (+1): CallTimer; optional UserVoiceShow |
-| chat-header-button, user-panel-button | 1 each: JumpToTop, GameActivityToggle |
+| chat-header-button | 1: JumpToTop |
+| user-panel-button | in the fork (`addUserPanelButton`): GameActivityToggle ported |
 | member-decoration-guild | in the fork (`guildId` in the member decoration ctx): ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: ported 31, upstream 12, done 1, needs 92, big 6, n/a 25.
+Totals: ported 33, upstream 12, done 1, needs 90, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -119,8 +120,8 @@ Totals: ported 31, upstream 12, done 1, needs 92, big 6, n/a 25.
 | FixSpotifyEmbeds | n/a | Electron main-process injection into Spotify embed iframes to set volume. No iframes in Phoenix. |
 | ForceOwnerCrown | ported | `force-owner-crown`. Crown for the guild owner in big servers, from `owner_id` in the `guilds` cache table and the member decoration's `guildId`. |
 | FriendInvites | ported | `friend-invites`. Settings-page buttons: create (copies the link), view (`openPage` with copy buttons) and revoke all (confirmed with `choose`). Vencord's slash commands are a no-op on desktop. |
-| FullSearchContext | needs: ui-patch:search-context-menu | Gives search-result messages the full message context menu. |
-| GameActivityToggle | needs: user-panel-button | Button by mic/deafen toggling `show_current_game` (settings proto). A settings-page switch works today but misses the point; Phoenix may already have this in Activity Privacy. |
+| FullSearchContext | ported | No plugin. Search results build their own menu (search crate, `nav/menus/message_search.rs`: pin, mark unread, copy link, delete, copy message and author ids), not `MessageContextMenu`, so plugin message items were missing there. The fork hooks that builder and appends the `addMessageAction` items with `messageId` and `channelId`. Discord's own chat-only items (reply, edit, react, forward) are not added. |
+| GameActivityToggle | ported | `game-activity-toggle`. A user panel button left of mute and deafen (the fork's `addUserPanelButton`; Phoenix's panel has no such toggle, only Settings, Activity Privacy, Share my activity). Reads `/users/@me/settings-proto/1`, then PATCHes it back with the whole `status` message, `show_current_game` flipped, pinned to `required_data_version`; red slashed icon while off. Follows Phoenix's own settings-proto PATCH replies. No right-click Spotify menu. |
 | GifPaste | needs: ui-patch:gif-picker-select, composer-text-hook | Picking a GIF inserts its URL into the composer instead of sending. |
 | GifProviderSwitcher | ported | `gif-provider-switcher`. `onResponse` on `/gifs/search`, `/gifs/suggest`, `/gifs/trending` (categories), `/gifs/trending-gifs` and `/gifs/trending-search` (all present in Discord.exe) answers with Tenor or Giphy results via `phoenix.fetch`, matching `media_format`; Tenor shares are registered on `POST /gifs/select`. Provider picked in settings, not in the picker. One page of 50 per search, as reply hooks time out after 4 s. No `/tenor` command. |
 | GreetStickerPicker | ported | `greet-sticker-picker`. `discord.onRequest` on `POST /channels/:id/greet` swaps `sticker_ids` for the sticker chosen in settings (Wumpus, Nelly, Clyde, Choco, Phibi, two Doggos, from the standard packs; Discord's exact greet list is unverified) or a custom id. Vencord's right-click menu, "normal message" mode and multi-greet are left out: one sticker per greet. |
