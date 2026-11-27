@@ -25,7 +25,7 @@ on a runtime primitive in the fork,
 | GameActivityToggle | needs: desktop header/panel button | Phoenix may already have the toggle in Activity Privacy |
 | OnePingPerDM | ported | `one-ping-per-dm`. Gateway `before` on DM/GDM `messageCreate` sets SUPPRESS_NOTIFICATIONS (1<<12) while the DM is already unread, from `read_states` at load and in memory after, cleared by acks and your own messages. Whether Phoenix honors the flag on incoming messages is unverified, and the flag stays in its cache. |
 | FavoriteEmojiFirst | needs: emoji-autocomplete-hook | Same hook as NoServerEmojis |
-| DontRoundMyTimestamps | needs: timestamp formatter patch | |
+| DontRoundMyTimestamps | ported | `dont-round-my-timestamps`. Enables the fork's `phoenix.tweaks.dontRoundTimestamps`, which floors the six `round` calls in Phoenix's Rust port of moment's `relativeTime` (libdiscord `intl`) and moves the redraw scheduler to whole units. Covers `<t:..:R>`, reminders, "Last played", forum "Active" and the other relative labels; not "Today at" calendar times. |
 | FullSearchContext | needs: context menu on search results | `context_menu.rs` exists |
 | VolumeBooster | needs: per-user volume cap patch | |
 | ValidUser / ValidReply | check first | Phoenix may already fetch unknown mentions and replies |
@@ -61,7 +61,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | in the fork (`guildId` in the member decoration ctx): ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: ported 31, upstream 12, done 1, needs 92, big 6, n/a 25.
+Totals: ported 32, upstream 12, done 1, needs 91, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -107,7 +107,7 @@ Totals: ported 31, upstream 12, done 1, needs 92, big 6, n/a 25.
 | directFileDownload.desktop | needs: native-patch:file-download | Downloads attachments straight to disk instead of opening the browser. No file-write API, and Phoenix's download path is unknown. |
 | disableCallIdle | needs: native-patch:voice-idle-timeout | Stops the 3-minute DM call kick and AFK channel move. |
 | DisableDeepLinks (noDeepLinks.web) | n/a | Web-only "open in app" modal. |
-| dontRoundMyTimestamps | needs: native-patch:timestamp-rounding | Rounds relative timestamps down (`moment.relativeTimeRounding`). Phoenix formats them in Rust. |
+| dontRoundMyTimestamps | ported | `dont-round-my-timestamps`, on the fork's `phoenix.tweaks.dontRoundTimestamps`, which floors Phoenix's Rust port of moment's `relativeTime`. |
 | experiments | needs: native-patch:developer-flag | Unlocks the experiments/developer settings. The Android runtime has a staff hook, so check whether Desktop Phoenix has a similar flag. |
 | expressionManager | big | Clone, edit and delete emoji/stickers from picker context menus, plus copy/save sticker links and remove-from-recents. Needs context menus on picker items, upload flows and permission checks. |
 | F8Break | n/a | Hits `debugger` on F8 in the web DevTools. Phoenix has no JS DevTools; the debug shell and `phoenix.native.hook` cover debugging. |
