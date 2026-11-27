@@ -47,7 +47,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | composer-button | 5 (+1): AddAttachments, PreviewMessage, SendTimestamps (date picker), SilentMessageToggle, VoiceMessages; optional Translate |
 | composer-text-hook | 4: CharacterCounter, GifPaste, PreviewMessage, QuickMention |
 | media-viewer-hook | 4: BiggerStreamPreview, ImageZoom, PictureInPicture, ViewIcons |
-| open-external | 4: OpenInApp, ReplaceGoogleSearch, ReverseImageSearch, VoiceDownload |
+| open-external | 4: OpenInApp, ReplaceGoogleSearch, ReverseImageSearch, VoiceDownload (ported copying the link) |
 | profile-section | 3 (+1): MutualGroupDMs, ReviewDB, ShowConnections; optional UserVoiceShow (ported without it) |
 | header-decoration-text | in the fork (`spans` on header decorations): ShowMeYourName, ShowTimeoutDuration, UserMessagesPronouns ported |
 | slash-commands (desktop) | 3 (+1): CustomCommands, petpet, SpotifyShareCommands; FriendInvites' Vencord form |
@@ -61,7 +61,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | in the fork (`guildId` in the member decoration ctx): ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: plugin 12, ported 20, upstream 12, done 1, needs 91, big 6, n/a 25.
+Totals: plugin 11, ported 21, upstream 12, done 1, needs 91, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -224,7 +224,7 @@ Totals: plugin 12, ported 20, upstream 12, done 1, needs 91, big 6, n/a 25.
 | VencordToolbox | n/a | Vencord quick-actions titlebar button (plumbing); would be chat-header-button if wanted |
 | ViewIcons | ported (lite) | `view-icons-lite`. "Copy Avatar URL" in the user menu (avatar, server avatar and banner, decoration, picked with `choose`) and "Copy Icon URL" in the guild menu (icon, banner, splash), at a set size (4096 by default) and format. Needs media-viewer-hook to open them like Vencord; user banners (profile fetch), group DM icons and clickable profile avatars are left out. |
 | ViewRaw | upstream | `view-raw` (message action + openPage). Non-message targets need context-menu-item |
-| VoiceDownload | plugin | `addMessageAction` on voice messages (flag 1<<13) copying the attachment URL; an inline button on the player would need ui-patch:voice-message-player, and opening it directly an open-url primitive |
+| VoiceDownload | ported | `voice-download`. "Copy Voice Message Link" in the message menu of voice messages (flag 1<<13), re-signing an expired link through `/attachments/refresh-urls` first. Lost: the button on the player (ui-patch:voice-message-player) and opening the file in the browser (open-external). |
 | VoiceMessages | needs: audio-recording, composer-button | Record and send voice messages; upload + POST with waveform is doable via `discord.request` |
 | VolumeBooster | needs: native-patch:per-user-volume-cap | Raise user/stream volume slider max |
 | WebContextMenus | n/a | Web-only context menus |
