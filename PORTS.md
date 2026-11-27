@@ -61,7 +61,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | in the fork (`guildId` in the member decoration ctx): ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: plugin 11, ported 21, upstream 12, done 1, needs 91, big 6, n/a 25.
+Totals: plugin 10, ported 22, upstream 12, done 1, needs 91, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -122,7 +122,7 @@ Totals: plugin 11, ported 21, upstream 12, done 1, needs 91, big 6, n/a 25.
 | FullSearchContext | needs: ui-patch:search-context-menu | Gives search-result messages the full message context menu. |
 | GameActivityToggle | needs: user-panel-button | Button by mic/deafen toggling `show_current_game` (settings proto). A settings-page switch works today but misses the point; Phoenix may already have this in Activity Privacy. |
 | GifPaste | needs: ui-patch:gif-picker-select, composer-text-hook | Picking a GIF inserts its URL into the composer instead of sending. |
-| GifProviderSwitcher | plugin | Swap GIF search to Tenor/Giphy: `discord.onResponse` on `/gifs/search`, `/gifs/trending`, `/gifs/suggest` replaces results with ones from `phoenix.fetch`. Untested whether Desktop Phoenix's GIF picker hits those paths through the hooked transport. |
+| GifProviderSwitcher | ported | `gif-provider-switcher`. `onResponse` on `/gifs/search`, `/gifs/suggest`, `/gifs/trending` (categories), `/gifs/trending-gifs` and `/gifs/trending-search` (all present in Discord.exe) answers with Tenor or Giphy results via `phoenix.fetch`, matching `media_format`; Tenor shares are registered on `POST /gifs/select`. Provider picked in settings, not in the picker. One page of 50 per search, as reply hooks time out after 4 s. No `/tenor` command. |
 | GreetStickerPicker | plugin | Choose the greet sticker: settings select of the Wumpus greet stickers, `discord.onRequest` rewrites `sticker_ids` on `POST /channels/:id/greet`. Vencord's right-click menu on the wave button would need context-menu-item. |
 | HideAttachments (HideMedia) | needs: ui-patch:hide-message-media | Per-message hover toggle that hides attachments/embeds. The toggle fits `addMessageAction`; hiding already-rendered media in place has no primitive. |
 | IgnoreActivities | needs: native-patch:outgoing-presence | Filters games/activities out of your own presence. Detection and presence send are in the client (gateway op 3, not HTTP). |
