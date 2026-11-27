@@ -1,14 +1,14 @@
 // @description Shows how much longer a member's timeout lasts next to their name in chat, a port of Vencord's ShowTimeoutDuration
-// @version 1.0.0
+// @version 1.1.0
 // @author ported from Vencord (Ven, Sqaaakoi)
 
 import { expose } from "../../../lib/expose";
 
 // Vencord adds the countdown next to Discord's timeout icon. Phoenix has no hook there, so this
-// draws it as header decoration text after the author's name. Header decorations know the author
-// but not the server, so the server is the one open in Phoenix, read from its `selected` entry in
-// the cache: in a server, the timeout there shows; in a DM, none; when the open server is not
-// known, any running timeout shows. Timeouts come from Phoenix's member cache and member updates.
+// draws it as header decoration text after the author's name, for the message's server. Runtimes
+// whose header decorations don't pass `guildId` fall back to the server open in Phoenix, read from
+// its `selected` cache entry: in a server, the timeout there shows; in a DM, none; when the open
+// server is not known, any running timeout shows. Timeouts come from Phoenix's member cache and member updates.
 // QuickJS has no timers, so the countdown moves when gateway events arrive or headers are drawn,
 // at most once a second.
 
@@ -36,7 +36,8 @@ const unpad = (id: string) => id.replace(/^0+/, "") || "0";
 const timeouts = new Map<string, Map<string, number>>();
 /// The guild open in Phoenix, `"dm"` outside servers, `null` when unknown.
 let focus: string | null = null;
-/// What each drawn author last showed, to redraw only those whose text changes.
+/// What each drawn author last showed, keyed `<user> <server>`, to redraw only those whose text
+/// changes. The server part is the one the header passed, or empty on older runtimes.
 const shown = new Map<string, string | null>();
 let remover: Phoenix.Remover | undefined;
 
@@ -78,8 +79,10 @@ function label(untilMs: number, style: string = settings.style, now = Date.now()
   return style === "short" ? `Timed out ${left}` : `${left} timeout remaining`;
 }
 
-function textFor(userId: string, now = Date.now()): string | null {
-  const until = activeUntil(timeouts.get(userId), focus, now);
+/// `guild` is the header's server: a guild id, `null` in DMs, `undefined` when the runtime gives none.
+function textFor(userId: string, guild?: string | null, now = Date.now()): string | null {
+  const open = guild === undefined ? focus : (guild ?? DM);
+  const until = activeUntil(timeouts.get(userId), open, now);
   return until === null ? null : label(until, settings.style, now);
 }
 
@@ -161,19 +164,21 @@ function tick() {
   if (now - lastTick < 1000) return;
   lastTick = now;
   refreshFocus(now);
-  for (const [userId, was] of shown) {
-    if (textFor(userId, now) !== was) remover?.update?.(userId);
+  for (const [key, was] of shown) {
+    const [userId, guild] = key.split(" ");
+    const g = guild === "" ? undefined : guild === DM ? null : guild;
+    if (textFor(userId, g, now) !== was) remover?.update?.(userId);
   }
 }
 
 const add = phoenix.ui.addMessageHeaderDecoration;
 if (add) {
   remover = add({
-    render({ userId }) {
+    render({ userId, guildId }) {
       if (shown.size > 2000) shown.clear();
-      refreshFocus(Date.now());
-      const text = textFor(userId);
-      shown.set(userId, text);
+      if (guildId === undefined) refreshFocus(Date.now());
+      const text = textFor(userId, guildId);
+      shown.set(`${userId} ${guildId === undefined ? "" : (guildId ?? DM)}`, text);
       return text ? { spans: [{ text, color: RED }] } : null;
     },
   });
