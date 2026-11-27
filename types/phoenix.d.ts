@@ -1032,6 +1032,9 @@ declare namespace Phoenix {
     /// own, anything else the plugin started is its to undo here.
     onUnload(cleanup: () => void): void;
     fetch(url: string, init?: FetchInit): Promise<FetchResponse>;
+    /// Resolves after `ms` milliseconds (clamped to 0..=60000), for waiting out rate limits.
+    /// Plugins have no `setTimeout`.
+    sleep(ms: number): Promise<void>;
     /// Discord's API through the app's own HTTP client, with the app's session headers. Paths are
     /// relative to the API base, like `/users/@me`. Rejects until the app has made a request of its
     /// own.
@@ -1041,6 +1044,17 @@ declare namespace Phoenix {
     /// Behaviour patches with no UI, on Desktop Phoenix only. A handle is missing when its patch
     /// did not install on this build.
     readonly tweaks?: Tweaks;
+    /// Discord's own read state actions, on Desktop Phoenix only, missing when this build's
+    /// could not be found.
+    readonly readStates?: ReadStates;
+  }
+
+  interface ReadStates {
+    /// Marks every channel of these servers read the way a server folder's Mark As Read does:
+    /// Discord picks the unread channels, sends the acks at its own pace and updates its read
+    /// states. Resolves once Discord took the request (the acks go out after), and rejects when
+    /// Discord drew no frame within 5 s, as when it is minimized.
+    markGuildsRead(guildIds: string[]): Promise<void>;
   }
 
   interface Tweak<O = {}> {
