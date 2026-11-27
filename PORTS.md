@@ -61,7 +61,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | in the fork (`guildId` in the member decoration ctx): ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: plugin 10, ported 22, upstream 12, done 1, needs 91, big 6, n/a 25.
+Totals: plugin 9, ported 23, upstream 12, done 1, needs 91, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -165,7 +165,7 @@ Totals: plugin 10, ported 22, upstream 12, done 1, needs 91, big 6, n/a 25.
 | OnePingPerDM | ported | `one-ping-per-dm`. Gateway `before` on DM/GDM `messageCreate` sets SUPPRESS_NOTIFICATIONS (1<<12) while the DM is already unread, from `read_states` at load and in memory after, cleared by acks and your own messages. Whether Phoenix honors the flag on incoming messages is unverified, and the flag stays in its cache. |
 | OpenInApp | needs: link-open-hook, open-external | Rewrites Spotify/Steam/Epic/Tidal/Apple Music links (and connected-account clicks) to app protocols. Needs a link-click intercept plus an `openExternal` that the plugin API lacks. |
 | OverrideForumDefaults | plugin? | Overrides the client fallback forum layout/sort. Try a gateway rewrite of `default_forum_layout`/`default_sort_order` on channel payloads when they are unset. Check that Phoenix has gallery layout, and that the channels don't arrive only in READY. Fallback is native-patch:forum-defaults. |
-| PauseInvitesForever | plugin | Adds "pause indefinitely" (`PATCH /guilds/:id` features += `INVITES_DISABLED`). Port it as a settings-page button that uses `choose` to pick among the cached guilds you can manage. Account-mutating, so don't test it on real guilds. The inline link in Discord's invite sheet would need ui-patch:invite-pause-sheet. |
+| PauseInvitesForever | ported | `pause-invites-forever`. "Pause Invites Forever" in the guild context menu, visible where the cache (owner, roles, `meta` `my_members`) gives you owner, Administrator or Manage Server (Vencord checks Manage Roles) and INVITES_DISABLED is off. Confirmed with `choose`, then a fresh `GET /guilds/:id` and `PATCH /guilds/:id` with features + INVITES_DISABLED. The link in Discord's invite sheet would need ui-patch:invite-pause-sheet. Untested: owner-only, on a throwaway server. |
 | PermissionFreeWill | needs: native-patch:permission-lockout-checks | Skips client-side lockout and onboarding-threshold checks in the channel permission editor. Check first whether Phoenix even has those checks. |
 | PermissionsViewer | ported | `permissions-viewer`. "View Permissions" in the user (in a server), channel and guild menus opens an `openPage`: a member's server permissions with the roles granting each, a channel's overwrites plus your own permissions there, and every role's permissions. Computed from the cached roles, members and `channel_overwrites` (a member not cached is fetched with GET). Not modelled: timeouts, implicit denials after a missing View Channel or Send Messages, thread inheritance. The profile role-list button needs user-popout-element. |
 | petpet | needs: slash-commands, image-codec, message-upload | `/petpet` renders a headpat GIF from an image, URL or avatar. Needs commands (a desktop no-op), image decode and GIF encode in QuickJS (Vencord uses canvas), and an attachment upload. |
