@@ -1,5 +1,5 @@
 // @description Marks every server channel read at once, a port of Vencord's ReadAllNotificationsButton
-// @version 1.1.0
+// @version 1.2.0
 // @author ported from Vencord (kemo)
 
 // Phoenix's cache keys channels `<guild>:<channel>` and read states `<channel>`, both zero-padded to
@@ -54,16 +54,7 @@ async function readAll() {
   running = true;
   try {
     const acks = await unread();
-    if (acks.length === 0) {
-      phoenix.ui.toast("Nothing unread in your servers");
-      return;
-    }
-    const picked = await phoenix.ui.choose({
-      title: "Read all",
-      message: `Mark ${acks.length} unread server channel${acks.length === 1 ? "" : "s"} as read?`,
-      options: ["Mark as read", "Cancel"],
-    });
-    if (picked !== 0) return;
+    if (acks.length === 0) return;
 
     let done = 0;
     for (let at = 0; at < acks.length; at += BATCH) {
@@ -84,7 +75,6 @@ async function readAll() {
         }
       }
     }
-    phoenix.ui.toast(`Marked ${done} channels as read`);
   } catch (error) {
     phoenix.log.error("read all failed", error);
     phoenix.ui.toast("Read all failed, see the plugin log");
@@ -93,27 +83,22 @@ async function readAll() {
   }
 }
 
-phoenix.settings.define({
-  readAll: {
-    type: "button",
-    title: "Mark all servers read",
-    description: "Acks every unread server channel. DMs are left as they are.",
-    onPress: () => void readAll(),
-  },
-});
-
-// Vencord's placement, under Home. Runtimes without server rail buttons keep the settings button.
-const CHECK =
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2Z"/></svg>';
-phoenix.ui.addServerRailButton?.({
+// Vencord's text button above the servers. Runtimes without server rail buttons get a settings
+// button instead.
+const rail = phoenix.ui.addServerRailButton?.({
   id: "read-all",
-  icon: CHECK,
-  tooltip: "Read all",
+  label: "Read All",
+  tooltip: "Read All",
   onPress: () => void readAll(),
 });
 
-phoenix.ui.addHeaderButton({
-  icon: "res://ic_mana_checkmark_large",
-  label: "Read all",
-  onPress: () => void readAll(),
-});
+if (!rail) {
+  phoenix.settings.define({
+    readAll: {
+      type: "button",
+      title: "Mark all servers read",
+      description: "Acks every unread server channel. DMs are left as they are.",
+      onPress: () => void readAll(),
+    },
+  });
+}
