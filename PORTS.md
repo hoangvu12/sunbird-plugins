@@ -49,7 +49,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | media-viewer-hook | 4: BiggerStreamPreview, ImageZoom, PictureInPicture, ViewIcons |
 | open-external | 4: OpenInApp, ReplaceGoogleSearch, ReverseImageSearch, VoiceDownload |
 | profile-section | 3 (+1): MutualGroupDMs, ReviewDB, ShowConnections; optional UserVoiceShow |
-| header-decoration-text | in the fork (`spans` on header decorations): ShowMeYourName ported; ShowTimeoutDuration, UserMessagesPronouns open |
+| header-decoration-text | in the fork (`spans` on header decorations): ShowMeYourName, ShowTimeoutDuration ported; UserMessagesPronouns open |
 | slash-commands (desktop) | 3 (+1): CustomCommands, petpet, SpotifyShareCommands; FriendInvites' Vencord form |
 | server-rail-button | 2: ReadAllNotificationsButton, ServerListIndicators |
 | emoji-autocomplete-hook | 2: FavoriteEmojiFirst, NoServerEmojis |
@@ -61,7 +61,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | in the fork (`guildId` in the member decoration ctx): ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: plugin 15, ported 17, upstream 12, done 1, needs 91, big 6, n/a 25.
+Totals: plugin 14, ported 18, upstream 12, done 1, needs 91, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -195,7 +195,7 @@ Totals: plugin 15, ported 17, upstream 12, done 1, needs 91, big 6, n/a 25.
 | ShowHiddenChannels | big | ~25 patches: fake-permission channel list, locked-channel screen, voice/stage views, unread store. Interim idea from PORTS.md (a page listing hidden channels) still stands |
 | ShowHiddenThings | needs: native-patch:permission-checks | Three permission checks forced true (timeout icon in chat, invites-paused tooltip, mod view menu item) |
 | ShowMeYourName | ported (v2) | Header decoration text, no payload rewriting |
-| ShowTimeoutDuration | plugin (header-decoration-text in the fork) | Countdown next to the timeout icon; `communication_disabled_until` comes from member payloads/cache |
+| ShowTimeoutDuration | ported | `show-timeout-duration`. Red header decoration text ("12m 5s timeout remaining") after the author, from `communication_disabled_until` in the `members` cache and member gateway events. The header has no guild, so the server is the one open per Phoenix's `meta.selected` (none in DMs, any running timeout when unknown). No timers in QuickJS: the countdown moves on gateway events and header draws, at most once a second. Shown to everyone, not only moderators; no tooltip mode. |
 | SilentMessageToggle | ported | `silent-message-toggle`. A composer button toggles SUPPRESS_NOTIFICATIONS (1<<12) on the next message POST through `discord.onRequest`, instead of Vencord's `@silent ` prefix. Keeps "auto-disable after send" and "persist across channels"; without the latter the toggle belongs to the channel it was turned on in. Label-only on desktop (tint marks on). A multipart POST (files in the same request) goes out unflagged. |
 | SilentTyping | upstream | `silent-typing`. No primitive needed (drops POST `/typing` via `onRequest`) |
 | SortFriendRequests | needs: ui-patch:friends-list | Sort pending requests by `since` and show the date; `since` is in the relationships payload |
