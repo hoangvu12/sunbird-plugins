@@ -18,7 +18,7 @@ on a runtime primitive in the fork,
 | SilentTyping | upstream | `silent-typing` |
 | TextReplace | upstream | `text-replace`, rules as `/pattern/g=>replace` |
 | ReadAllNotificationsButton | done (v1) | `read-all`. Button lives on its settings page; needs: server rail element for Vencord's placement under the Home button. Untested end to end (acks real channels). |
-| ShowMeYourName | ported (v2) | `show-me-your-name`. The username as muted header decoration text from the `users` cache; no payload rewriting. Needs the fork's header-decoration-text. The header has no guild, so a nickname is not compared. |
+| ShowMeYourName | ported (v2) | `show-me-your-name`. The username as muted header decoration text after the name Phoenix draws, compared with the server nickname from the `members` cache (by the header's `guildId`), else the display name; no payload rewriting. Phoenix's name cannot be replaced, so the modes only choose what follows it. Needs the fork's header-decoration-text and header `guildId`. Friend nicknames are not read. |
 | ForceOwnerCrown | ported | `force-owner-crown`. A crown member decoration for `guilds.v.properties.owner_id`, using the fork's `guildId` in the member decoration ctx. |
 | AlwaysTrust | needs: native patch of the link/file warning decision | |
 | DisableCallIdle | needs: native patch of the voice idle timeout | |

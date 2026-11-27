@@ -1,41 +1,58 @@
-// @description Shows usernames next to display names in chat, a port of Vencord's ShowMeYourName
-// @version 2.0.0
+// @description Shows usernames next to nicknames in chat, a port of Vencord's ShowMeYourName
+// @version 2.1.0
 // @author ported from Vencord (rini, TheKodeToad, rae)
 
-// Vencord adds a second name to the message header. This draws it as header decoration text
-// after the name Phoenix shows, read from Phoenix's user cache, so no payload is changed. The
-// header decoration knows the author but not the server, so a server nickname cannot be
-// compared: the username shows when it differs from the author's display name.
+// Vencord replaces the name in the message header. Phoenix's own name cannot be replaced, so this
+// adds header decoration text after it, read from Phoenix's cache, and changes no payload. Phoenix
+// draws the server nickname, else the display name, else the username. Vencord's modes map to:
+// - "Username then nickname" and "Nickname then username": the username after the name, muted,
+//   when it differs from the name Phoenix draws. The order cannot change.
+// - "Username only": the same, in the name's own color.
+// - "Nickname only": nothing, which is what Phoenix draws already.
 
 const settings = phoenix.settings.define({
+  mode: {
+    type: "select",
+    title: "Mode",
+    description: "Phoenix always draws the nickname first; the username follows it",
+    options: [
+      { value: "user-nick", label: "Username then nickname" },
+      { value: "nick-user", label: "Nickname then username" },
+      { value: "user", label: "Username only" },
+      { value: "nick", label: "Nickname only" },
+    ],
+    default: "user-nick",
+    onChange: () => redraw(),
+  },
   displayNames: {
     type: "switch",
-    title: "Show display names in place of usernames",
-    description: "For authors whose server nickname hides their display name",
+    title: "Use display names in place of usernames",
     default: false,
     onChange: () => redraw(),
   },
   prefix: {
     type: "switch",
     title: "Prefix usernames with @",
-    default: true,
+    default: false,
     onChange: () => redraw(),
   },
 });
 
 /// Discord's muted text color.
 const MUTED = 0xff949ba4;
+const MAX_CACHED = 4000;
 
-interface CachedUser {
+interface Names {
   username: string | null;
   global_name: string | null;
-  bot: number | null;
+  nick: string | null;
 }
 
 const pad = (id: string) => id.padStart(20, "0");
+const key = (guildId: string | null | undefined, userId: string) => `${guildId ?? ""}:${userId}`;
 
-/// User id to what the cache holds, `null` when it holds nothing.
-const users = new Map<string, CachedUser | null>();
+/// `guild:user` to the names the cache holds, `null` when it holds no such user.
+const names = new Map<string, Names | null>();
 const pending = new Set<string>();
 let remover: Phoenix.Remover | undefined;
 
@@ -43,49 +60,66 @@ function redraw(userId?: string) {
   remover?.update?.(userId);
 }
 
-function lookup(userId: string): CachedUser | null | undefined {
-  if (users.has(userId)) return users.get(userId);
-  if (pending.has(userId)) return undefined;
-  pending.add(userId);
+function lookup(guildId: string | null | undefined, userId: string): Names | null | undefined {
+  const k = key(guildId, userId);
+  if (names.has(k)) return names.get(k);
+  if (pending.has(k)) return undefined;
+  pending.add(k);
   phoenix.stores
-    .sql<CachedUser>(
-      `SELECT json_extract(v, '$.username') AS username,
-              json_extract(v, '$.global_name') AS global_name,
-              json_extract(v, '$.bot') AS bot
-         FROM users WHERE k = ?`,
+    .sql<Names>(
+      `SELECT json_extract(u.v, '$.username') AS username,
+              json_extract(u.v, '$.global_name') AS global_name,
+              (SELECT json_extract(m.v, '$.nick') FROM members m WHERE m.k = ?) AS nick
+         FROM users u WHERE u.k = ?`,
+      guildId ? `${pad(guildId)}:${pad(userId)}` : "",
       pad(userId),
     )
     .then((rows) => {
-      users.set(userId, rows[0] ?? null);
-      pending.delete(userId);
+      if (names.size > MAX_CACHED) names.clear();
+      names.set(k, rows[0] ?? null);
+      pending.delete(k);
       redraw(userId);
     })
     .catch((error) => {
-      pending.delete(userId);
+      pending.delete(k);
       phoenix.log.warn("reading a user from the cache failed", error);
     });
   return undefined;
 }
 
-function label(user: CachedUser): string | null {
-  const username = user.username;
-  if (!username || user.bot) return null;
-  if (settings.displayNames) return user.global_name || null;
-  if (user.global_name && user.global_name.toLowerCase() !== username.toLowerCase()) {
-    return settings.prefix ? `@${username}` : username;
-  }
-  return null;
+function render(guildId: string | null | undefined, userId: string): Phoenix.Rendered {
+  const mode = settings.mode;
+  if (mode === "nick") return null;
+  const found = lookup(guildId, userId);
+  if (!found?.username) return null;
+  const shown = found.nick || found.global_name || found.username;
+  const name = settings.displayNames ? found.global_name || found.username : found.username;
+  if (name.toLowerCase() === shown.toLowerCase()) return null;
+  const text = settings.prefix ? `@${name}` : name;
+  return { spans: [mode === "user" ? { text } : { text, color: MUTED }] };
 }
 
 const add = phoenix.ui.addMessageHeaderDecoration;
 if (add) {
-  remover = add({
-    render({ userId }) {
-      const user = lookup(userId);
-      const text = user && label(user);
-      return text ? { spans: [{ text, color: MUTED }] } : null;
-    },
-  });
+  remover = add({ render: ({ userId, guildId }) => render(guildId, userId) });
 } else {
   phoenix.log.warn("this runtime has no message header decorations");
+}
+
+// Nickname and profile changes reach the cache with these, so read the names again after them.
+interface MemberUpdate {
+  guild_id?: string;
+  user?: { id?: string };
+}
+const memberUpdate = phoenix.gateway.guildMemberUpdate;
+if (memberUpdate) {
+  phoenix.hook(memberUpdate, {
+    after: (payload) => {
+      const update = payload as MemberUpdate | null;
+      const userId = update?.user?.id;
+      if (!userId) return;
+      for (const k of [...names.keys()]) if (k.endsWith(`:${userId}`)) names.delete(k);
+      redraw(userId);
+    },
+  });
 }
