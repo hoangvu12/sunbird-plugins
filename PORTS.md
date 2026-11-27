@@ -61,7 +61,7 @@ Native and UI patches are almost all one plugin each: 28 distinct native-patch a
 | member-decoration-guild | in the fork (`guildId` in the member decoration ctx): ForceOwnerCrown |
 | one-offs | file-picker, running-games-event, theme-css, image-codec, message-upload, pip-window, link-open-hook, keybind-hook, message-click-hook, settings-toggle-native, tts-api, audio-recording, local-socket, emoji-picker-hook (sticker press) |
 
-Totals: plugin 9, ported 23, upstream 12, done 1, needs 91, big 6, n/a 25.
+Totals: plugin 8, ported 24, upstream 12, done 1, needs 91, big 6, n/a 25.
 
 ## All Vencord plugins
 
@@ -126,7 +126,7 @@ Totals: plugin 9, ported 23, upstream 12, done 1, needs 91, big 6, n/a 25.
 | GreetStickerPicker | ported | `greet-sticker-picker`. `discord.onRequest` on `POST /channels/:id/greet` swaps `sticker_ids` for the sticker chosen in settings (Wumpus, Nelly, Clyde, Choco, Phibi, two Doggos, from the standard packs; Discord's exact greet list is unverified) or a custom id. Vencord's right-click menu, "normal message" mode and multi-greet are left out: one sticker per greet. |
 | HideAttachments (HideMedia) | needs: ui-patch:hide-message-media | Per-message hover toggle that hides attachments/embeds. The toggle fits `addMessageAction`; hiding already-rendered media in place has no primitive. |
 | IgnoreActivities | needs: native-patch:outgoing-presence | Filters games/activities out of your own presence. Detection and presence send are in the client (gateway op 3, not HTTP). |
-| iLoveSpam | plugin | Gateway `before` on messageCreate/messageUpdate (and `onResponse` on `/channels/:id/messages`) clears the spammer bit (1<<20) in author flags. Check that Phoenix hides "likely spammer" messages first. |
+| iLoveSpam | ported | `i-love-spam`. Clears the SPAMMER bit (1<<20) from `public_flags`/`flags` of every user object in message and member gateway payloads (`before`) and in message history and search replies (`onResponse`). Phoenix does hide likely spammers (`HIDDEN_SPAM_MESSAGE_COUNT` in Discord.exe). Users cached earlier or only seen in READY keep the flag until they arrive again. |
 | ImageFilename | needs: ui-patch:image-tooltip | Hover tooltip with the image file name/URL. |
 | ImageLink | needs: native-patch:hide-embed-link | Keeps the link text visible when a message is only an image link. Check Phoenix hides it at all. |
 | ImageZoom | needs: media-viewer-hook | Lens/scroll zoom in the image viewer. |
