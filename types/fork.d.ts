@@ -66,8 +66,6 @@ declare namespace Phoenix {
     user: { userId: string; guildId: string | null };
     /// A server icon in the server list.
     guild: { guildId: string };
-    /// A channel or category in the channel list.
-    channel: { channelId: string };
     /// A role pill on a profile.
     role: { roleId: string };
   }
