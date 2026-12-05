@@ -4,8 +4,9 @@
 // @permissions gateway
 
 // Vencord reads Discord's VoiceStateStore. Phoenix keeps no voice states in its cache, so this
-// tracks them from the gateway: the guilds in READY and GUILD_CREATE, VOICE_STATE_UPDATE, and
-// DM calls. A plugin turned on or reloaded after startup sees only the changes from then on.
+// tracks them from the gateway: the guilds in READY_SUPPLEMENTAL and GUILD_CREATE,
+// VOICE_STATE_UPDATE, and DM calls. A plugin turned on or reloaded after startup sees only the
+// changes from then on.
 // The icon is a member and header decoration; Vencord's profile placement, tooltip with the
 // channel and its members, click to open or join, and the locked icon for channels you cannot
 // see or join have no equivalent here.
@@ -118,7 +119,7 @@ function readGuild(guild: any) {
 const on = (sig: Phoenix.Sig<unknown> | undefined, fn: (payload: any) => void) => sig && phoenix.on(sig, fn);
 const { gateway } = phoenix;
 
-on(gateway.ready, (p) => (p?.guilds ?? []).forEach(readGuild));
+on(gateway.readySupplemental, (p) => (p?.guilds ?? []).forEach(readGuild));
 on(gateway.guildCreate, readGuild);
 on(gateway.initialGuild, readGuild);
 on(gateway.voiceStateUpdate, (p) => apply(p));
