@@ -5,8 +5,8 @@ Ports of [Vencord](https://github.com/Vendicated/Vencord) plugins to
 client. Plugins that need runtime features Sunbird doesn't have yet are built against the fork at
 [hoangvu12/sunbird](https://github.com/hoangvu12/sunbird). [PORTS.md](PORTS.md) tracks every plugin.
 
-Plugins Sunbird already ships (clear-urls, message-logger, platform-indicators, silent-typing,
-text-replace) are not duplicated here: install them from Sunbird's Plugin Catalog.
+Plugins Sunbird already ships are not duplicated here: install them from Sunbird's Plugin Catalog.
+PORTS.md marks them `upstream`.
 
 ## Build
 
