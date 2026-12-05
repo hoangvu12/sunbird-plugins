@@ -1,8 +1,7 @@
 // @description Mutes new servers and changes their notification settings when you join, a port of Vencord's NewGuildSettings
 // @version 1.0.0
 // @author ported from Vencord (Glitch, Nuckyz, carince, Mopi, GabiRP)
-
-import { expose } from "../../../lib/expose";
+// @permissions gateway discord
 
 // Vencord applies the settings after Discord accepts an invite, after a non-lurking join, and when
 // a join request is approved. Phoenix's joins are seen the same way here: the replies to its own
@@ -156,5 +155,3 @@ if (guildMenu) {
     },
   });
 }
-
-expose("new-guild-settings", { settingsBody, joinedByInvite });

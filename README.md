@@ -14,7 +14,7 @@ PORTS.md marks them `upstream`.
 npm i
 npm run typecheck
 npm run build        # dist/<name>.js
-npm run sync-types   # copy phoenix.d.ts from ../sunbird after the fork's API changes
+npm run sync-types -- ../sunbird-upstream   # copy phoenix.d.ts from an upstream Sunbird checkout
 ```
 
 Install a bundle from Discord: Settings → Sunbird → Plugins → `+ File…` or `+ URL`, or copy it to
@@ -22,13 +22,16 @@ Install a bundle from Discord: Settings → Sunbird → Plugins → `+ File…` 
 
 ## Writing a port
 
-- `plugins/<name>/src/index.ts`, starting with `// @description`, `// @version`, `// @author` lines.
+- `plugins/<name>/src/index.ts`, starting with `// @description`, `// @version`, `// @author` lines
+  and a `// @permissions` line listing what the plugin reaches (`gateway`, `discord`,
+  `discord-read`, `http`, `messages`); upstream leaves anything undeclared off the `phoenix` object.
   Credit the Vencord authors in `@author`.
-- The API is `types/phoenix.d.ts`. Desktop Phoenix implements a subset: check
-  `crates/runtime-desktop/src/js/ui.rs` in the fork, where unsupported calls are no-op shims.
+- The API is upstream's `types/phoenix.d.ts`. Desktop Phoenix implements a subset: check
+  `crates/runtime-desktop/src/js/ui.rs`, where unsupported calls are no-op shims.
+  `types/fork.d.ts` declares the fork's primitives upstream lacks, all optional, so a plugin using
+  one loads on upstream without it.
+- `globalThis` is frozen, so a plugin cannot leave anything on it for the debug shell.
 - Never send account-changing requests to test a port.
-- Keep a hook's rewrite a pure function and hand it to `expose` from `lib/expose.ts`, so it can be
-  tried from the debug shell on a sample payload: `-Eval "ports['unindent'].unindentMessage('...')"`.
 
 ## License
 

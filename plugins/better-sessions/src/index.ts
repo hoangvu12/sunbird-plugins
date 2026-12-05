@@ -1,8 +1,7 @@
 // @description Exact last-used times, custom names and new-login alerts for your sessions, a port of Vencord's BetterSessions
 // @version 1.0.0
 // @author ported from Vencord (amia)
-
-import { expose } from "../../../lib/expose";
+// @permissions gateway discord
 
 // Vencord redraws Discord's Devices page. Phoenix has no hook into that page, so this plugin keeps
 // its own Sessions page (a button on its settings page) and names sessions from a text setting.
@@ -225,5 +224,3 @@ phoenix.discord.onResponse({ method: "GET", pathPrefix: "/auth/sessions" }, (res
   body.user_sessions = body.user_sessions.map((session) => decorate(session, names));
   return { body };
 });
-
-expose("better-sessions", { parseNames, customName, unseen, remember, describe, decorate, check });

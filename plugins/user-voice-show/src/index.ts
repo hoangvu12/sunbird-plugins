@@ -1,8 +1,7 @@
 // @description Shows a speaker icon next to people who are in a voice channel, a port of Vencord's UserVoiceShow
 // @version 1.0.0
 // @author ported from Vencord (Nuckyz, LordElias)
-
-import { expose } from "../../../lib/expose";
+// @permissions gateway
 
 // Vencord reads Discord's VoiceStateStore. Phoenix keeps no voice states in its cache, so this
 // tracks them from the gateway: the guilds in READY and GUILD_CREATE, VOICE_STATE_UPDATE, and
@@ -168,9 +167,3 @@ function sync(where: "members" | "headers", enabled: boolean) {
 }
 sync("members", settings.showInMemberList);
 sync("headers", settings.showInMessages);
-
-expose("user-voice-show", {
-  parseVoiceState,
-  iconOf,
-  states: () => Object.fromEntries(states),
-});

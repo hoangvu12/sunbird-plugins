@@ -1,8 +1,7 @@
 // @description Lists the channels of a server you cannot see, from the server context menu, an interim port of Vencord's ShowHiddenChannels
 // @version 1.0.0
 // @author ported from Vencord (BigDuck, AverageReactEnjoyer, D3SOX, Ven, Nuckyz, Nickyux, Rini)
-
-import { expose } from "../../../lib/expose";
+// @permissions gateway discord-read
 
 // Vencord puts hidden channels back into the channel list with a lock screen. Phoenix's channel
 // list cannot be patched from a plugin, so this lists them on a page instead, computed from
@@ -307,23 +306,3 @@ if (menu) {
 } else {
   phoenix.log.warn("this runtime has no server context menu");
 }
-
-expose("hidden-channels", {
-  channelPermissions,
-  basePermissions,
-  viewers,
-  hiddenChannels,
-  /// The hidden channels of `guildId` as plain objects, without opening a page.
-  async list(guildId: string) {
-    const guild = await loadGuild(guildId);
-    const me = await phoenix.discord.me().catch(() => null);
-    const roles = me && (await loadMyRoles(guildId, me.id));
-    if (!guild || !me || !roles) return null;
-    return hiddenChannels(guild, await loadChannels(guildId), me.id, roles).map((c) => ({
-      id: c.id,
-      name: c.name,
-      type: CHANNEL_TYPES[c.type] ?? c.type,
-      roles: viewers(guild, c).roles.map((role) => role.name),
-    }));
-  },
-});

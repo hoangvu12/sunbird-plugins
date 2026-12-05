@@ -1,8 +1,7 @@
 // @description Copies the contents of a text file attachment, a port of Vencord's CopyFileContents
 // @version 1.0.0
 // @author ported from Vencord (Obsidian, Nuckyz)
-
-import { expose } from "../../../lib/expose";
+// @permissions discord http
 
 // Vencord adds a button to Discord's text file preview. Phoenix has no hook there, so this is an
 // entry in the message menu that downloads the file and copies it.
@@ -65,5 +64,3 @@ phoenix.ui.addMessageAction({
   visible: (ctx) => textFiles(ctx.message).length > 0,
   onPress: (ctx) => void copy(ctx),
 });
-
-expose("copy-file-contents", { isText, download });

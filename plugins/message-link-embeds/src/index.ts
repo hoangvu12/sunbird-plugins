@@ -1,8 +1,7 @@
 // @description A text preview under messages that link another message, a port of Vencord's MessageLinkEmbeds
 // @version 1.0.0
 // @author ported from Vencord (TheSun, Ven, RyanCaoDev)
-
-import { expose } from "../../../lib/expose";
+// @permissions gateway discord-read
 
 // Vencord draws the linked message as a rich or AutoMod-style embed. Plugins can only add lines of
 // text under a message, so the preview is the author, where it was sent, when, and the first lines
@@ -217,5 +216,3 @@ const remover = phoenix.ui.addMessageAccessory({
       return null;
     }),
 });
-
-expose("message-link-embeds", { findLinks, allowed, excerpt, extras, preview });

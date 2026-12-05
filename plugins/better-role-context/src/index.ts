@@ -1,8 +1,7 @@
 // @description Copy a role's color and icon from the role context menu, a port of Vencord's BetterRoleContext
 // @version 1.0.0
 // @author ported from Vencord (Ven, goodbee, nightmaresan)
-
-import { expose } from "../../../lib/expose";
+// @permissions gateway
 
 // Vencord also adds "Edit Role" and "View Role Members", and opens the icon in Discord's image
 // viewer. Phoenix has no image viewer for plugins, so the icon's URL is copied. The role menu gives
@@ -151,10 +150,3 @@ if (menu) {
 } else {
   phoenix.log.warn("this runtime has no role context menu");
 }
-
-expose("better-role-context", {
-  roleColor,
-  roleIconUrl,
-  lookup,
-  cached: () => ({ loaded, roles: roles.size }),
-});

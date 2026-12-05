@@ -1,8 +1,7 @@
 // @description Create, list and revoke friend invite links, a port of Vencord's FriendInvites
 // @version 1.0.0
 // @author ported from Vencord (afn, Dziurwa)
-
-import { expose } from "../../../lib/expose";
+// @permissions discord
 
 // Vencord's form is three slash commands. Desktop Phoenix runs no plugin slash commands, so they
 // are buttons on this plugin's settings page.
@@ -100,5 +99,3 @@ phoenix.settings.define({
     onPress: run(revoke),
   },
 });
-
-expose("friend-invites", { describe });

@@ -1,8 +1,7 @@
 // @description Shows messages from "likely spammers" instead of hiding them, a port of Vencord's iLoveSpam
 // @version 1.0.0
 // @author ported from Vencord (botato, Nyako)
-
-import { expose } from "../../../lib/expose";
+// @permissions gateway discord
 
 // Vencord makes the web client's `hasFlag` answer false for the SPAMMER user flag. Phoenix reads
 // the flag from user objects in its payloads (it has the "hidden from likely spammer" bar), so
@@ -60,5 +59,3 @@ const rewrite = (res: Phoenix.InterceptedResponse) => {
 };
 phoenix.discord.onResponse({ method: "GET", pathPrefix: "/channels/", pathIncludes: "/messages" }, rewrite);
 phoenix.discord.onResponse({ method: "GET", pathPrefix: "/guilds/", pathIncludes: "/messages/search" }, rewrite);
-
-expose("i-love-spam", { unflag, SPAMMER });

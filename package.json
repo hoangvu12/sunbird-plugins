@@ -6,7 +6,7 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "build": "node tools/bundle.mjs plugins dist",
-    "sync-types": "node -e \"require('fs').copyFileSync('../sunbird/crates/runtime/phoenix.d.ts','types/phoenix.d.ts')\""
+    "sync-types": "node -e \"require('fs').copyFileSync(process.argv[1]+'/crates/runtime/phoenix.d.ts','types/phoenix.d.ts')\""
   },
   "devDependencies": { "esbuild": "^0.25.0", "typescript": "^5.6.0" }
 }

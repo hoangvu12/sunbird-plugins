@@ -1,8 +1,7 @@
 // @description Pause a server's invites indefinitely from its context menu, a port of Vencord's PauseInvitesForever
 // @version 1.0.0
 // @author ported from Vencord (Dolfies, amia)
-
-import { expose } from "../../../lib/expose";
+// @permissions gateway discord
 
 // Vencord adds "Pause Indefinitely" to Discord's pause-invites sheet. Phoenix has no hook in that
 // sheet, so this is an item in the server context menu, shown where Phoenix's cache says you can
@@ -167,9 +166,3 @@ if (guildMenu && phoenix.ui.addContextMenuItem) {
 } else {
   phoenix.log.warn("this runtime has no server context menu");
 }
-
-expose("pause-invites-forever", {
-  canManage,
-  showFor: (guildId: string) => showFor(guildId, guilds.get(guildId), me),
-  facts: (guildId: string) => guilds.get(guildId),
-});

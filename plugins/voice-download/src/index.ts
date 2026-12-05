@@ -1,8 +1,7 @@
 // @description Copies the download link of a voice message, a port of Vencord's VoiceDownload
 // @version 1.0.0
 // @author ported from Vencord (puv)
-
-import { expose } from "../../../lib/expose";
+// @permissions discord
 
 // Vencord puts a download button on the voice message player, which opens the file in the
 // browser. Phoenix has no hook on the player and plugins cannot open links, so this is an entry in
@@ -53,5 +52,3 @@ phoenix.ui.addMessageAction({
   visible: (ctx) => voiceFiles(ctx.message).length > 0,
   onPress: (ctx) => void copy(ctx),
 });
-
-expose("voice-download", { voiceFiles, expired });

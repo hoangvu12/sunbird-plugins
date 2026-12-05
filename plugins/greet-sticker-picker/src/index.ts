@@ -1,8 +1,7 @@
 // @description Choose which sticker the "Wave to say hi!" button sends, a port of Vencord's GreetStickerPicker
 // @version 1.0.0
 // @author ported from Vencord (Ven)
-
-import { expose } from "../../../lib/expose";
+// @permissions discord
 
 // Vencord opens a menu on right-clicking the wave button. Phoenix's wave button has no menu, so
 // the sticker is picked in settings, and the greet Phoenix posts to `/channels/:id/greet` has its
@@ -61,5 +60,3 @@ phoenix.discord.onRequest({ method: "POST", pathPrefix: "/channels/", pathSuffix
   const next = rewrite(req.json<GreetBody>(), chosen());
   return next ? { body: next } : undefined;
 });
-
-expose("greet-sticker-picker", { chosen, rewrite, stickers: GREET_STICKERS });

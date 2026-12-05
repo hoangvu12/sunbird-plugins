@@ -1,8 +1,7 @@
 // @description Profile theme colors hidden in the bio with invisible 3y3 text, a port of Vencord's FakeProfileThemes
 // @version 1.0.0
 // @author ported from Vencord (Alyxia, Remty)
-
-import { expose } from "../../../lib/expose";
+// @permissions discord
 
 // Vencord swaps the colors Discord's profile store hands out. Phoenix loads profiles from
 // `GET /users/:id/profile`, so this decodes the colors from the bio in that reply and writes them
@@ -118,5 +117,3 @@ phoenix.discord.onResponse({ method: "GET", pathPrefix: "/users/", pathSuffix: "
   if (!reply || !themeProfile(reply, settings.nitroFirst === "nitro")) return;
   return { body: reply };
 });
-
-expose("fake-profile-themes", { encode, decode, parseHex, themeProfile });

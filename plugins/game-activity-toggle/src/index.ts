@@ -1,8 +1,7 @@
 // @description A user panel button next to mute and deafen that turns sharing your detected activity on and off, a port of Vencord's GameActivityToggle
 // @version 1.0.1
 // @author ported from Vencord (Nuckyz, RuukuLada)
-
-import { expose } from "../../../lib/expose";
+// @permissions discord
 
 // The button flips `status.show_current_game` in the preloaded settings proto, the setting behind
 // Phoenix's Settings → Activity Privacy → Share my activity switch, which Phoenix saves through
@@ -163,19 +162,17 @@ let shown: boolean | null = null;
 let busy = false;
 let reads = 0;
 
-const add = phoenix.ui.addUserPanelButton;
-const button = add?.({
+const button = phoenix.ui.addAccountButton({
   icon: ICON_ON,
   label: "Disable Game Activity",
   onPress() {
     void toggle();
   },
 });
-if (!button) phoenix.log.warn("this runtime has no user panel buttons");
 
 function draw(show: boolean) {
   shown = show;
-  button?.update(
+  button.update(
     show
       ? { icon: ICON_ON, label: "Disable Game Activity", tint: null }
       : { icon: ICON_OFF, label: "Enable Game Activity", tint: DANGER },
@@ -211,18 +208,16 @@ async function toggle() {
   }
 }
 
-if (button) {
-  // Follow the switch in Activity Privacy and other clients' changes that Phoenix saves.
-  phoenix.discord.onResponse({ method: "PATCH", pathPrefix: PRELOADED }, (res) => {
-    const settings = res.json<ProtoReply>()?.settings;
-    if (!settings) return;
-    try {
-      const { show } = readSettings(settings);
-      if (show !== shown) draw(show);
-    } catch {}
-  });
-  readInitial();
-}
+// Follow the switch in Activity Privacy and other clients' changes that Phoenix saves.
+phoenix.discord.onResponse({ method: "PATCH", pathPrefix: PRELOADED }, (res) => {
+  const settings = res.json<ProtoReply>()?.settings;
+  if (!settings) return;
+  try {
+    const { show } = readSettings(settings);
+    if (show !== shown) draw(show);
+  } catch {}
+});
+readInitial();
 
 /// Reads the setting once Phoenix has a session. `phoenix.discord` rejects until Phoenix's own
 /// first API request carried one, which at startup comes after plugins load, so a failed read
@@ -251,11 +246,3 @@ function afterNextRequest(then: () => void) {
     });
   });
 }
-
-expose("game-activity-toggle", {
-  readSettings,
-  statusPatch,
-  fromBase64,
-  toBase64,
-  state: () => shown,
-});

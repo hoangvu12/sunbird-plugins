@@ -2,8 +2,6 @@
 // @version 1.0.0
 // @author ported from Vencord (castdrian)
 
-import { expose } from "../../../lib/expose";
-
 const settings = phoenix.settings.define({
   angleBrackets: {
     type: "switch",
@@ -33,5 +31,3 @@ if (menu) {
 } else {
   phoenix.log.warn("this runtime has no user context menu");
 }
-
-expose("copy-user-urls", { userUrl });

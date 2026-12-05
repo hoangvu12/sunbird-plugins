@@ -1,8 +1,7 @@
 // @description Turns `HH:MM` in your messages into Discord timestamps, a port of Vencord's SendTimestamps
 // @version 1.0.0
 // @author ported from Vencord (V, GGTyler, Grzesiek11)
-
-import { expose } from "../../../lib/expose";
+// @permissions messages
 
 // Vencord also has a date picker button in the message box. Desktop Phoenix has no message box
 // buttons for plugins, so only the text shortcut is ported.
@@ -44,5 +43,3 @@ phoenix.messages.onSend((text) => {
   const next = replaceTimes(text);
   return next === text ? undefined : next;
 });
-
-expose("send-timestamps", { replaceTimes });

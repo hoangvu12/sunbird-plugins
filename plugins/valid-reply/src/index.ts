@@ -1,8 +1,7 @@
 // @description Loads replied-to messages that show "Message could not be loaded", a port of Vencord's ValidReply
 // @version 1.0.0
 // @author ported from Vencord (newwares)
-
-import { expose } from "../../../lib/expose";
+// @permissions gateway discord
 
 // Phoenix draws "Message could not be loaded" when a reply in a message list arrives without
 // `referenced_message`, and never fetches it itself. Vencord fetches it on hover; there is no hover
@@ -152,11 +151,3 @@ phoenix.discord.onResponse({ method: "GET", pathPrefix: "/channels/", pathSuffix
 // Live messages carry their reference; keeping them saves fetches for replies to them later.
 // Updates can be partial, so only creates are kept.
 if (phoenix.gateway.messageCreate) phoenix.on(phoenix.gateway.messageCreate, (message) => learn([message]));
-
-expose("valid-reply", {
-  missingReference,
-  fill,
-  judge,
-  mayRequest,
-  state: () => ({ known: known.size, inFlight: [...inFlight.keys()], sent: sentAt.length, pausedUntil }),
-});

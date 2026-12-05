@@ -1,8 +1,7 @@
 // @description Copy full-size avatar and server icon URLs from the user and server context menus, a lite port of Vencord's ViewIcons
 // @version 1.0.0
 // @author ported from Vencord (Ven, TheKodeToad, Nuckyz, nyx)
-
-import { expose } from "../../../lib/expose";
+// @permissions gateway
 
 // Vencord opens these in Discord's image viewer and makes profile avatars and banners clickable.
 // Phoenix has no image viewer for plugins yet, so the URLs are copied. User banners need a
@@ -147,5 +146,3 @@ if (menus?.guild) {
   });
 }
 if (!menus) phoenix.log.warn("this runtime has no context menus");
-
-expose("view-icons-lite", { image, defaultAvatar, userPictures, guildPictures });

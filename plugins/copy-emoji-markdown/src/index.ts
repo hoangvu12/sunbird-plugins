@@ -2,8 +2,6 @@
 // @version 1.0.0
 // @author ported from Vencord (HappyEnderman, Vishnya)
 
-import { expose } from "../../../lib/expose";
-
 // Vencord adds "Copy Emoji Markdown" to the emoji's own right-click menu. Phoenix has no menu on a
 // single emoji, so this is an entry in the message menu that offers the custom emoji in the text
 // and the reactions, picked with `choose` when there are several. Vencord's menu only appears on
@@ -69,5 +67,3 @@ phoenix.ui.addMessageAction({
       phoenix.ui.toast("Could not copy the emoji");
     }),
 });
-
-expose("copy-emoji-markdown", { customEmoji, markdown });

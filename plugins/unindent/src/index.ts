@@ -1,8 +1,7 @@
 // @description Trims leading indentation from code blocks, a port of Vencord's Unindent
 // @version 1.0.0
 // @author ported from Vencord (V)
-
-import { expose } from "../../../lib/expose";
+// @permissions gateway discord messages
 
 const settings = phoenix.settings.define({
   received: {
@@ -70,5 +69,3 @@ phoenix.discord.onResponse({ method: "GET", pathPrefix: "/channels/", pathSuffix
   for (const message of messages) changed = fix(message) || changed;
   return changed ? { body: messages } : undefined;
 });
-
-expose("unindent", { unindent, unindentMessage });

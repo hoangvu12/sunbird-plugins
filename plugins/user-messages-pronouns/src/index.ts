@@ -1,8 +1,7 @@
 // @description Shows pronouns next to names in chat, a port of Vencord's UserMessagesPronouns
 // @version 1.0.0
 // @author ported from Vencord (Tyman, TheKodeToad, Ven, Elvyra)
-
-import { expose } from "../../../lib/expose";
+// @permissions gateway discord
 
 // Vencord reads the profiles Discord has already loaded and draws "• pronouns" after the
 // timestamp. This draws them as muted header decoration text after the author's name, from, in
@@ -226,7 +225,7 @@ if (add) {
       if (!settings.showSelf && userId === me) return null;
       const text = formatPronouns(lookup(userId));
       pump();
-      return text ? { spans: [{ text: `• ${text}`, color: MUTED }] } : null;
+      return text ? { text: `• ${text}`, color: MUTED } : null;
     },
   });
 } else {
@@ -238,11 +237,3 @@ for (const sig of [phoenix.gateway.messageCreate, phoenix.gateway.typingStart, p
   if (sig) phoenix.on(sig as Phoenix.Sig<unknown>, pump);
 }
 phoenix.onUnload(save);
-
-expose("user-messages-pronouns", {
-  formatPronouns,
-  mayRequest,
-  profilePronouns,
-  fromPhoenix,
-  state: () => ({ known: known.size, queue: [...queue], inFlight: [...inFlight], sent: sentAt.length, pausedUntil }),
-});

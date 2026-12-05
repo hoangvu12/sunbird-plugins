@@ -1,8 +1,7 @@
 // @description Adds "Server Info" to the server context menu, a port of Vencord's ServerInfo
 // @version 1.0.0
 // @author ported from Vencord (Ven, Nuckyz)
-
-import { expose } from "../../../lib/expose";
+// @permissions gateway discord-read
 
 // Vencord's modal has tabs of friends, blocked and ignored users with avatars. Here it is one page
 // of text, read from Phoenix's cache, with a server GET for live member counts. Friends, blocked
@@ -233,5 +232,3 @@ if (menu) {
 } else {
   phoenix.log.warn("this runtime has no server context menu");
 }
-
-expose("server-info", { snowflakeTime, fields, channelLine, userName, gather });

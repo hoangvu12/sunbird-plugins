@@ -1,6 +1,7 @@
 // @description Shows a crown next to the server owner in the member list even where Discord hides it, a port of Vencord's ForceOwnerCrown
 // @version 1.1.0
 // @author ported from Vencord (D3SOX, Nickyux)
+// @permissions gateway
 
 // Vencord turns on Discord's own crown where Discord hides it. Phoenix has no hook on it, so this
 // draws a crown as a member decoration, from the owner id in Phoenix's guild cache, and only in
@@ -82,7 +83,7 @@ function ownerOf(guildId: string): Owner | null | undefined {
 const add = phoenix.ui.addMemberDecoration;
 if (add) {
   remover = add({
-    render({ userId, guildId }) {
+    render({ userId, guildId }: { userId: string; guildId?: string | null }) {
       if (!guildId) return null;
       const owner = ownerOf(guildId);
       if (!owner || owner.shown || owner.id !== userId) return null;

@@ -1,8 +1,7 @@
 // @description Only the first unread message in a DM pings you, a port of Vencord's OnePingPerDM
 // @version 1.0.0
 // @author ported from Vencord (ProffDea)
-
-import { expose } from "../../../lib/expose";
+// @permissions gateway discord
 
 // Vencord skips the sound and notification inside Discord's NotificationStore. Phoenix decides that
 // in Rust, so this marks later messages SUPPRESS_NOTIFICATIONS, the flag `@silent` messages carry,
@@ -135,9 +134,4 @@ phoenix.discord.onRequest({ method: "POST", pathPrefix: "/channels/", pathSuffix
 phoenix.discord.onRequest({ method: "POST", pathPrefix: "/read-states/ack-bulk" }, (req) => {
   const body = req.json<{ read_states?: { channel_id: string; message_id: string }[] }>();
   for (const state of body?.read_states ?? []) read(state.channel_id, state.message_id);
-});
-
-expose("one-ping-per-dm", {
-  silence,
-  unread: () => Object.fromEntries(unread),
 });

@@ -1,8 +1,7 @@
 // @description Puts your favorite emojis first in the `:` emoji autocomplete, a port of Vencord's FavoriteEmojiFirst
 // @version 1.0.0
 // @author ported from Vencord (Aria, Ven)
-
-import { expose } from "../../../lib/expose";
+// @permissions messages
 
 // Phoenix's autocomplete keeps its own best matches first and cuts the list to what it shows.
 // The hook runs on the whole ranked list before that cut, as Vencord lifts `maxCount`, so a
@@ -15,8 +14,6 @@ function favoritesFirst<T extends { favorite: boolean }>(candidates: T[]): T[] {
   if (favorites.length === 0) return candidates;
   return [...favorites, ...candidates.filter((candidate) => !candidate.favorite)];
 }
-
-expose("favorite-emoji-first", { favoritesFirst });
 
 if (phoenix.messages.onEmojiAutocomplete) {
   phoenix.messages.onEmojiAutocomplete((_query, candidates) => favoritesFirst(candidates));
